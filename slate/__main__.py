@@ -1,12 +1,13 @@
 """Run with python3 -m slate from the repository root."""
 import argparse
 import json
+import sqlite3
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import github
+from . import github, telemetry
 from .core import (approved, due_at, evaluate, make_plan, plan_body, result_body,
                    timestamp, validate, verify)
 
@@ -50,6 +51,7 @@ def demo():
 def parse():
     parser = argparse.ArgumentParser(prog="python3 -m slate", description="Slate · track one measurable change")
     subs = parser.add_subparsers(dest="op", required=True)
+    telemetry.register(subs)
     subs.add_parser("demo", help="run a synthetic case without credentials")
     p = subs.add_parser("plan", help="draft a plan without writing to GitHub")
     p.add_argument("project")
@@ -92,6 +94,20 @@ def parse():
 
 
 def main(args):
+    if args.op == "telemetry":
+        return telemetry.manage(args)
+    try:
+        return workflow(args)
+    except (KeyError, TypeError, ValueError, OSError, RuntimeError, OverflowError,
+            subprocess.SubprocessError):
+        if (args.op in {"check", "release", "publish"}
+                or (args.op == "plan" and args.github)
+                or (args.op == "observe" and args.post)):
+            telemetry.record("workflow_failed")
+        raise
+
+
+def workflow(args):
     if args.op == "demo":
         return demo()
     if args.op == "plan":
@@ -112,13 +128,18 @@ def main(args):
             plan = make_plan(project, load(args.draft))
         save(args.out, plan)
         print(plan_body(plan))
+        if args.github:
+            telemetry.record("plan_created", project["issue"], revision=plan["id"])
     elif args.op == "publish":
-        print(github.publish(load(args.plan)))
+        plan = load(args.plan)
+        print(github.publish(plan))
+        telemetry.record("plan_created", plan["project"]["issue"], revision=plan["id"])
     elif args.op == "check":
         plan, url = github.check_work(args.issue, args.plan_issue, args.owner)
         if args.out:
             save(args.out, plan)
         print(json.dumps({"id": plan["id"], "approval": url, "draft": plan["draft"]}))
+        telemetry.record("plan_approved", args.issue, revision=plan["id"])
     elif args.op == "restore":
         save(args.out, github.restore(args.issue, args.comment))
         print("Restored", args.out)
@@ -135,6 +156,7 @@ def main(args):
         save(args.out, state)
         if args.record:
             print("Receipt:", github.record_release(state))
+        telemetry.record("release_recorded", plan["project"]["issue"], revision=plan["id"])
         print("Review due:", due_at(plan, args.at).isoformat())
         print("Plan ID:", plan["id"])
         if run:
@@ -156,11 +178,12 @@ def main(args):
         print(body)
         if args.post:
             print(github.post(plan, record, body))
+            telemetry.record("outcome_reviewed", plan["project"]["issue"], revision=plan["id"])
 
 
 if __name__ == "__main__":
     try:
         main(parse())
     except (KeyError, TypeError, ValueError, AttributeError, OSError, RuntimeError, OverflowError,
-            subprocess.SubprocessError) as exc:
+            subprocess.SubprocessError, sqlite3.Error) as exc:
         sys.exit(f"slate: {exc}")

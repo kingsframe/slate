@@ -1,9 +1,11 @@
-"""Ask installed CLIs to list project skills. No prompts or model calls."""
+"""Check project skills or isolated marketplace installs. No prompts or model calls."""
 import argparse
+from contextlib import chdir
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import threading
 
@@ -40,9 +42,9 @@ def codex(env):
             proc.terminate()
 
 
-def claude(env):
+def claude(env, scope="project"):
     request = {"type": "control_request", "request_id": "1", "request": {"subtype": "initialize"}}
-    args = ["claude", "-p", "--setting-sources", "project", "--input-format", "stream-json",
+    args = ["claude", "-p", "--setting-sources", scope, "--input-format", "stream-json",
             "--output-format", "stream-json", "--verbose", "--strict-mcp-config",
             "--no-session-persistence", "--tools", ""]
     env.update(CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
@@ -60,15 +62,57 @@ def check(name):
     with tempfile.TemporaryDirectory() as home:
         env = {"PATH": os.environ["PATH"], "HOME": home, "CODEX_HOME": home}
         found = {"codex": codex, "claude": claude}[name](env)
-    missing = EXPECTED - found
+    # In the plugin source tree, Codex namespaces the project skills too.
+    missing = EXPECTED - {skill.removeprefix("slate:") for skill in found}
     if missing:
         raise SystemExit(f"{name}: missing {sorted(missing)}")
     print(f"{name}: found all {len(EXPECTED)} Slate skills")
 
 
+def check_plugin(name):
+    """Install from this checkout, then discover and run from another directory."""
+    source = Path(__file__).resolve().parents[1]
+    with tempfile.TemporaryDirectory(prefix="slate check ") as home, chdir(home):
+        env = {"PATH": os.environ["PATH"], "HOME": home, "CODEX_HOME": home,
+               "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+               "ANTHROPIC_API_KEY": "fixture", "ANTHROPIC_BASE_URL": "http://127.0.0.1:1"}
+
+        def run(*args):
+            return subprocess.check_output(args, env=env, text=True, timeout=30)
+
+        if name == "codex":
+            run("codex", "plugin", "marketplace", "add", source)
+            data = run("codex", "plugin", "add", "slate@kingsframe", "--json")
+            root = Path(json.loads(data)["installedPath"])
+            found = codex(env)
+        else:
+            run("claude", "plugin", "install", "slate", "--marketplace", source)
+            plugins = json.loads(run("claude", "plugin", "list", "--json"))
+            root = next(Path(p["installPath"]) for p in plugins if p["id"] == "slate@kingsframe")
+            found = claude(env, "user")
+
+        if "slate:slate" not in found:
+            raise SystemExit(f"{name}: missing Slate plugin command")
+        files = [Path(".agents/skills") / s / "SKILL.md" for s in EXPECTED]
+        files.extend(p.relative_to(source) for p in (source / "slate").glob("*.py"))
+        for rel in files:
+            if (root / rel).read_bytes() != (source / rel).read_bytes():
+                raise SystemExit(f"{name}: stale plugin file {rel}")
+        if "Mode: off" not in run(sys.executable, "-IB", root, "telemetry", "status"):
+            raise SystemExit(f"{name}: expected telemetry off in a fresh install")
+        if "Target missed" not in run(sys.executable, "-IB", root, "demo"):
+            raise SystemExit(f"{name}: plugin demo failed")
+        print(f"{name}: found slate:slate with all seven workflows, offline demo passed")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", choices=["codex", "claude", "both"], default="both")
-    target = parser.parse_args().target
+    parser.add_argument("--plugins", action="store_true", help="test native marketplace installs")
+    args = parser.parse_args()
+    target = args.target
     for name in ("codex", "claude") if target == "both" else (target,):
-        check(name)
+        if args.plugins:
+            check_plugin(name)
+        else:
+            check(name)

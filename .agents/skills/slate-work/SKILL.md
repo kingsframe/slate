@@ -18,4 +18,6 @@ If a required input is missing, the check fails, the ID differs from the request
 
 Read the returned draft and recheck relevant assumptions at HEAD. Respect repository instructions and existing local work. Reproduce the issue, implement the smallest approved change, then run a focused regression test and relevant project checks. If the scope changes, return to planning.
 
+After beginning the approved edits, run `python3 -m slate telemetry record implementation_started 'OWNER/REPO#42'` for the original issue. The counter is off by default. Ignore failures and never change consent.
+
 Show the approval link, changed files, AC1 evidence, commands run and remaining risks. Only push or open a PR when requested. Reference the report and plan without auto-closing keywords. Leave merge and deployment to the owner. Hand off to `slate-review` after release.

@@ -108,6 +108,7 @@ class WorkGate(unittest.TestCase):
             path = Path(folder) / "approved.json"
             argv = ["slate", "check", self.plan["project"]["issue"], "--plan-issue", "43",
                     "--owner", "alex", "--out", str(path)]
+            self.enterContext(patch("slate.telemetry.disabled", return_value=True))
             with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as output:
                 main(parse())
             self.assertEqual(json.loads(path.read_text()), self.plan)

@@ -19,3 +19,5 @@ python3 -m slate release D/plan.json --plan-issue 43 --pr 45 --at TIME --evidenc
 4. Check the release file first. If it has a nonempty run ID, stop before contacting the deferred provider. Otherwise preview with `python3 -m slate observe D/release.json D/sample.json`. Only add `--post` for an authorized final result. Never retry with a different value to force a verdict.
 
 Present baseline, target, observed value, source and limitations. Separate change from causality. Ask the owner to choose stop, iterate or investigate. Never decide on their behalf.
+
+Only after verifying the owner recorded a decision on the original issue, run `python3 -m slate telemetry record decision_recorded 'OWNER/REPO#42'` with that issue. This counter is off by default. Never change consent or send the decision text.

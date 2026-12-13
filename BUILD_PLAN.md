@@ -6,9 +6,10 @@
 python3 -m unittest -v
 python3 -m slate demo
 python3 scripts/check_skills.py
+python3 scripts/check_skills.py --plugins
 ```
 
-The last command queries both installed CLIs without a model call. Select a single CLI with `--target codex` or `--target claude`. On systems without Git symlinks, install into a disposable checkout to test regular files.
+The last two commands check project skills and temporary plugin installs in both CLIs without model calls. Select a single CLI with `--target codex` or `--target claude`. On systems without Git symlinks, install into a disposable checkout to test regular files.
 
 ## Live handoff test
 

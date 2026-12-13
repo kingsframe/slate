@@ -2,25 +2,17 @@
 
 Turn a customer report into a change you can measure. Slate runs inside **Codex** or **Claude Code** using your existing model. GitHub keeps the evidence between sessions.
 
-## Try a preview
+## Try Slate
 
-Open this checkout in either assistant. Use one of these prompts. The preview stays in chat and needs no GitHub login.
+[Install the plugin](PLUGINS.md) once in your assistant, then paste a report. The first response stays in chat and needs no GitHub login.
 
-**Codex**
+**Codex** — `$slate:slate Month-end exports time out. Just add an index.`
 
-```text
-$slate-new Preview only. A customer says month-end exports time out. Just add an index.
-```
+**Claude Code** — `/slate Month-end exports time out. Just add an index.`
 
-**Claude Code**
+Slate separates the symptom from the suggested fix, proposes a metric and names the first check. [Usage metrics](PRIVACY.md) are off by default.
 
-```text
-/slate-new Preview only. A customer says month-end exports time out. Just add an index.
-```
-
-The report should preserve the customer's words, separate the suggested fix from the desired result and leave the cause unverified.
-
-## Add Slate to your project
+## Alternative project install
 
 From the Slate checkout, target the root of a trusted Git repository. Use Python 3.11+ and an authenticated GitHub CLI for the full workflow.
 
@@ -33,7 +25,7 @@ Add `--target codex` or `--target claude` for just one assistant. Start a new se
 
 ## Commands
 
-Use `$` in Codex or `/` in Claude Code. For ongoing work, start with `slate-loop` and the issue URL.
+With the plugin, describe the action or give an issue URL to resume. With a project install, prefix the skill name with `$` in Codex or `/` in Claude Code.
 
 | Skill | Purpose |
 | --- | --- |

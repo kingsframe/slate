@@ -1,0 +1,8 @@
+{
+  "name": "slate",
+  "version": "0.1.0",
+  "description": "Turn a customer report into an approved change and check what happened after release.",
+  "author": {
+    "name": "kingsframe"
+  }
+}

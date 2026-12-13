@@ -74,6 +74,7 @@ class Sandbox(unittest.TestCase):
     """A single simulated repository. Each command reloads its own state."""
     def setUp(self):
         self.plan = proposal()
+        self.enterContext(patch.dict(os.environ, SLATE_NO_TELEMETRY="1"))
         self.items = []
         self.comments = []
         self.results = []

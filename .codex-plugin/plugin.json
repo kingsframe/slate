@@ -1,0 +1,11 @@
+{
+  "name": "slate",
+  "version": "0.1.0",
+  "description": "Turn a customer report into an approved change and check what happened after release.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Slate",
+    "shortDescription": "Investigate customer reports and verify outcomes",
+    "defaultPrompt": ["Preview a report about month-end exports timing out."]
+  }
+}

@@ -13,4 +13,6 @@ Read the report, comments and linked evidence. Verify the repository matches the
 3. Return a claim table with stable IDs, verdicts (substantiated, refuted or unverified) and evidence. Include a reproducible check and a testable acceptance condition. Do not invent evidence or implement fixes.
 4. When authorized to record findings, post one concise `🤖 Slate triage` comment on the original issue with evidence. Read existing comments first and skip equivalent results. Preserve the report.
 
+Only after posting verified findings, run `python3 -m slate telemetry record triage_completed 'OWNER/REPO#42'` for the actual issue. The counter is off by default. Never change consent or retry a post for this step.
+
 If evidence supports a change, hand off to `slate-plan`. Otherwise name the missing evidence or ask the owner whether to close a refuted report.

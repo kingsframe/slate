@@ -1,6 +1,6 @@
 # Pilot one change
 
-Use a sandbox repo you own. Run `gh auth status` there. Choose one operator account for posting and recovery. Use `$slate-…` in Codex or `/slate-…` in Claude Code.
+Use a sandbox repo you own. Run `gh auth status` there. Choose one operator account for posting and recovery. With the [plugin](PLUGINS.md), start with `$slate:slate` in Codex or `/slate` in Claude Code and describe the step. A project install exposes the individual skills below.
 
 1. **Capture.** Ask `slate-new` to preview the report. Request filing when ready, or provide an existing issue URL.
 2. **Investigate.** Ask `slate-triage` to test the claims. Record evidence on the issue so the next session can use it.
@@ -11,7 +11,7 @@ Use a sandbox repo you own. Run `gh auth status` there. Choose one operator acco
 
 ## Manual checks
 
-From a project where you installed Slate, replace these example values. In Slate's own checkout use `python3 -m slate` in place of `python3 .slate-tools`.
+Replace these example values. Substitute `python3 -IB "/absolute/path/to/installed/slate"` for `python3 .slate-tools` with the plugin, or `python3 -m slate` in the source checkout.
 
 ```sh
 python3 .slate-tools check 'OWNER/REPO#42' --plan-issue 43 --owner LOGIN

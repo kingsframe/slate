@@ -1,0 +1,35 @@
+# Optional usage metrics
+
+**Off by default.** A preview stays in chat. Slate collects no usage events until you opt in. Your choice applies to all Slate projects and both assistants under this OS account.
+
+## Controls
+
+Run these from a trusted Slate checkout. For a plugin install, replace `python3 -m slate` with `python3 -IB "/absolute/path/to/installed/slate"`. Ask Slate for its installed path. For a project copy use `python3 .slate-tools`.
+
+| Command | Effect |
+| --- | --- |
+| `python3 -m slate telemetry status` | Show the mode and delivery counts |
+| `python3 -m slate telemetry local` | Keep new events on this machine only |
+| `python3 -m slate telemetry inspect` | Print saved events as JSON lines |
+| `python3 -m slate telemetry off` | Stop collection and retain local history |
+| `python3 -m slate telemetry reset` | Turn off and erase local history and identifiers |
+
+Set `DO_NOT_TRACK=1` or `SLATE_NO_TELEMETRY=1` to suspend collection. A nonempty `CI` also suspends it. Close concurrent runs before resetting. Local events remain in `~/.local/state/slate/telemetry.sqlite3` until reset, including after plugin removal.
+
+## Optional PostHog forwarding
+
+Only use a project you trust. Supply its **project token** through the `SLATE_POSTHOG_PROJECT_TOKEN` environment variable in the shell running Slate. Never paste tokens into chat. To explicitly enable forwarding, run `python3 -m slate telemetry posthog --region us` or choose `eu`.
+
+This sends the setup event and new events to that region of PostHog Cloud over HTTPS. Slate stores a token fingerprint. Missing or changed tokens suspend forwarding. A mode or project change creates new identifiers. Past events stay local. Failed sends are counted locally and never retried. PostHog receives connection metadata such as IP addresses. Slate disables GeoIP enrichment and person profiles. Project admins control access, retention and deletion of received data. Local reset cannot delete remote copies.
+
+## Event contents
+
+Events carry time, Slate version, assistant, trigger (user, agent or unknown), a random installation ID and, when applicable, a problem ID derived from the issue reference with a local secret. These IDs allow repeat use to be linked. The capture timer measures seconds from starting a filing request to recording the issue.
+
+- `setup_completed` records telemetry setup. It cannot count installations that never opt in.
+- `problem_captured`, `triage_completed`, `implementation_started` and `decision_recorded` rely on the assistant following the workflow.
+- `plan_created`, `plan_approved`, `release_recorded` and `outcome_reviewed` reflect completed CLI checks. Approval is observed when checked. Review counts only after posting.
+- `workflow_failed` counts unsuccessful workflow commands, including blocked approvals, without error text.
+- `feedback` accepts a fixed question and a yes/no answer. Use `python3 -m slate telemetry feedback --help` for options.
+
+Slate excludes prompts, code, issue contents, repository names, logins and business measurements from telemetry. GitHub actions and model requests have their own data flows.

@@ -1,0 +1,8 @@
+{
+  "name": "kingsframe",
+  "owner": { "name": "kingsframe" },
+  "description": "Slate for engineering projects.",
+  "plugins": [
+    { "name": "slate", "source": "./" }
+  ]
+}
