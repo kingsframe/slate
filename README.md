@@ -47,4 +47,4 @@ Use `$` in Codex or `/` in Claude Code. For ongoing work, start with `slate-loop
 
 The assistant runs when invoked. People approve plans and own release decisions. No separate model server or background service is required.
 
-[Build plan and pilot progress](BUILD_PLAN.md) · [GitHub walkthrough](GITHUB.md) · [Learning log](LEARNING.md)
+[Verification guide](BUILD_PLAN.md) · [GitHub walkthrough](GITHUB.md) · [Learning log](LEARNING.md)
