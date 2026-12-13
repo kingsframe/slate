@@ -1,0 +1,6 @@
+{
+  "problem": "Administrators report repeated manual follow-ups on overdue tasks.",
+  "check": "Compare delivery logs and overdue rates by firm before changing frequency.",
+  "proposal": "If delivery works, pilot a weekly digest in a small group of firms.",
+  "acceptance": "An eligible user gets one digest per week and no completed tasks appear."
+}

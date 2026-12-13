@@ -1,0 +1,137 @@
+"""Run with python3 -m slate from the repository root."""
+import argparse
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import centaur, github, ollama
+from .core import (approved, due_at, evaluate, make_plan, plan_body, result_body,
+                   timestamp, validate, verify)
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+def load(path):
+    with open(path, encoding="utf-8") as stream:
+        data = json.load(stream)
+    if not isinstance(data, dict):
+        raise ValueError(f"expected a JSON object in {path}")
+    return data
+
+
+def save(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and load(path) == obj:
+        return
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(obj, stream, indent=2, ensure_ascii=False, allow_nan=False)
+        stream.write("\n")
+
+
+def demo():
+    plan = make_plan(load(EXAMPLES / "project.json"), load(EXAMPLES / "draft.json"))
+    print("OFFLINE DEMO · synthetic issue, scripted proposal, no network\n")
+    print(plan_body(plan).split("<details>")[0].rstrip())
+    print("\nBLOCKED — waiting for the plan owner")
+    comment = {"user": {"login": "alex"}, "body": "/slate approve " + plan["id"],
+               "html_url": "https://example.org/approval"}
+    released = {"at": "2026-10-01T00:00:00Z", "pr": 45, "evidence": "demo v1",
+                "approval": approved(plan, [comment])}
+    outcome = evaluate(plan, released["at"], load(EXAMPLES / "sample.json"))
+    print("\nSimulating approval, delivery and 30 days of observation.\n")
+    print(result_body(plan, released, outcome))
+
+
+def parse():
+    parser = argparse.ArgumentParser(prog="python3 -m slate", description="Slate · track one measurable change")
+    subs = parser.add_subparsers(dest="op", required=True)
+    subs.add_parser("demo", help="run a synthetic case without credentials")
+    p = subs.add_parser("plan", help="draft a plan without writing to GitHub")
+    p.add_argument("project")
+    p.add_argument("--github", action="store_true", help="read report from project.issue")
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--draft", help="use a local JSON proposal")
+    group.add_argument("--ollama", metavar="MODEL", help="use an installed local Ollama model")
+    group.add_argument("--centaur", action="store_true", help="request an agent turn")
+    p.add_argument("--out", type=Path, default=Path(".slate/plan.json"))
+    p = subs.add_parser("publish", help="create or reuse a GitHub plan issue")
+    p.add_argument("plan")
+    p = subs.add_parser("release", help="check approval and PR, then record a deployment")
+    p.add_argument("plan")
+    p.add_argument("--plan-issue", type=int, required=True)
+    p.add_argument("--pr", type=int, required=True)
+    p.add_argument("--at", required=True, help="deployment timestamp with timezone")
+    p.add_argument("--evidence", required=True, help="deployment URL or reference")
+    p.add_argument("--centaur", action="store_true", help="start durable review timer")
+    p.add_argument("--out", type=Path, default=Path(".slate/release.json"))
+    p.add_argument("--record", action="store_true", help="publish recovery receipt on original issue")
+    p = subs.add_parser("restore", help="recover from your GitHub receipt")
+    p.add_argument("issue")
+    p.add_argument("--comment", type=int, required=True)
+    p.add_argument("--out", type=Path, default=Path(".slate/release.json"))
+    p = subs.add_parser("observe", help="evaluate a measurement")
+    p.add_argument("release")
+    p.add_argument("sample")
+    p.add_argument("--post", action="store_true", help="post result on original GitHub issue")
+    return parser.parse_args()
+
+
+def main(args):
+    if args.op == "demo":
+        return demo()
+    if args.op == "plan":
+        project = load(args.project)
+        if args.github:
+            project = github.capture(project)
+        validate(project)
+        if args.centaur:
+            run = centaur.start({"op": "plan", "project": project})
+            print("Centaur run:", run, file=sys.stderr)
+            output = centaur.wait(run)
+            plan = make_plan(project, output["draft"])
+        elif args.ollama:
+            plan = make_plan(project, ollama.draft(project, args.ollama))
+        else:
+            plan = make_plan(project, load(args.draft))
+        save(args.out, plan)
+        print(plan_body(plan))
+    elif args.op == "publish":
+        print(github.publish(load(args.plan)))
+    elif args.op == "restore":
+        save(args.out, github.restore(args.issue, args.comment))
+        print("Restored", args.out)
+    elif args.op == "release":
+        plan = load(args.plan)
+        verify(plan)
+        record = github.release(plan, args.plan_issue, args.pr, args.at, args.evidence)
+        params = {"op": "review", "plan": plan, "release": record}
+        run = centaur.start(params) if args.centaur else None
+        state = {**params, "run": run}
+        save(args.out, state)
+        if args.record:
+            print("Receipt:", github.record_release(state))
+        print("Review due:", due_at(plan, args.at).isoformat())
+        print("Plan ID:", plan["id"], "· Centaur run:", run or "local")
+    else:
+        state = load(args.release)
+        plan, record = state["plan"], state["release"]
+        sample = load(args.sample)
+        result = evaluate(plan, record["at"], sample)
+        if timestamp(sample["observed_at"]) > datetime.now(timezone.utc):
+            raise ValueError("observation cannot be in the future")
+        if state["run"] and centaur.observe(state["run"], sample) != result:
+            raise ValueError("Centaur result differs from local evaluation")
+        body = result_body(plan, record, result)
+        print(body)
+        if args.post:
+            print(github.post(plan, record, body))
+
+
+if __name__ == "__main__":
+    try:
+        main(parse())
+    except (KeyError, TypeError, ValueError, OSError, RuntimeError, OverflowError,
+            subprocess.SubprocessError) as exc:
+        sys.exit(f"slate: {exc}")
