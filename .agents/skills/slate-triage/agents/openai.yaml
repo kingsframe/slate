@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Triage"
+  short_description: "Verify reported claims against evidence"
+  default_prompt: "Use $slate-triage to check the claims in this issue."

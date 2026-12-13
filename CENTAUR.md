@@ -1,4 +1,6 @@
-# Run Slate with Centaur
+# Deferred integration · Centaur
+
+The [native skills](README.md) work without this service. These notes preserve the earlier experiment.
 
 ## Test the boundary first
 

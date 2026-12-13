@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Work"
+  short_description: "Implement one explicitly approved plan"
+  default_prompt: "Use $slate-work to implement the approved change."

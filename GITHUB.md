@@ -1,58 +1,21 @@
-# One issue through release
+# Pilot one change
 
-Use an owned sandbox repository with issues enabled. Sign in with GitHub CLI (`gh auth status`). Slate reads the repository named in the project file. Use one operator account for publication and recovery. Run commands from the Slate checkout.
+Use a sandbox repo you own. Run `gh auth status` there. Choose one operator account for posting and recovery. Use `$slate-…` in Codex or `/slate-…` in Claude Code.
 
-## 1. Draft and inspect
+1. **Capture.** Ask `slate-new` to preview the report. Request filing when ready, or provide an existing issue URL.
+2. **Investigate.** Ask `slate-triage` to test the claims. Record evidence on the issue so the next session can use it.
+3. **Plan.** Give `slate-plan` the issue, review owner, metric, baseline and source, target and review period. Inspect its draft before asking it to publish the linked [PLAN] issue.
+4. **Approve.** The named owner comments `/slate approve PLAN_ID` on the plan issue using the displayed ID. This is a GitHub comment. A later `/slate revoke` cancels it. Publish a fresh plan if the proposal changes.
+5. **Resume.** In another session, ask `slate-loop` for the next step. Give `slate-work` the original issue, plan number and expected owner to implement the approved change. Review the diff and tests. A person handles merge and deployment.
+6. **Review.** Provide `slate-review` the plan, PR, actual deployment time and evidence. Request a receipt on the original issue for recovery. Invoke it again after the window with a comparable observation and source. Ask to post the final result once, then record the next decision.
 
-```sh
-mkdir -p .slate
-cp examples/project.json .slate/project.json
-```
+## Manual checks
 
-Edit `issue` to `OWNER/REPO#NUMBER`, set the review owner's login, and choose a baseline, evidence source, target and review window. With `--github`, Slate replaces the example report with the open issue's title and body. Only the resulting project goes to the planner.
-
-```sh
-python3 -m slate plan .slate/project.json --github --centaur
-```
-
-For a model-free test, substitute `--draft examples/draft.json` and edit the draft first. Use a fresh `--out` path for revisions. Review the proposal in `.slate/plan.json`.
-
-## 2. Request approval
+From a project where you installed Slate, replace these example values. In Slate's own checkout use `python3 -m slate` in place of `python3 .slate-tools`.
 
 ```sh
-python3 -m slate publish .slate/plan.json
+python3 .slate-tools check 'OWNER/REPO#42' --plan-issue 43 --owner LOGIN
+python3 .slate-tools restore 'OWNER/REPO#42' --comment 123 --out .slate/42-v1/release.json
 ```
 
-This creates a linked [PLAN] issue in the same repo. Leave the original issue intact. Verify the problem and attach evidence. The named owner approves on the plan issue with the exact `/slate approve PLAN_ID` line shown there. A later `/slate revoke` cancels approval. For changes, publish a new plan and obtain fresh approval.
-
-## 3. Record delivery
-
-After approval, implement and merge the change through your normal review process. Replace the example issue and PR numbers, deployment time and evidence below.
-
-```sh
-python3 -m slate release .slate/plan.json --plan-issue 43 --pr 45 \
-  --at 2026-10-01T00:00:00Z --evidence 'https://example.org/deploy/45' \
-  --centaur --record
-```
-
-Slate checks the plan, approval and merge time. The operator attests that the PR implements this plan and that deployment occurred. Centaur starts a review timer. Omit `--centaur` to check timing locally. Optional `--record` posts a receipt including deployment details and the run ID on the original issue. Keep those details suitable for the audience.
-
-## 4. Evaluate
-
-After the review window, have your analytics job or operator supply a sample in the format of `examples/sample.json`. Match the plan ID and metric exactly. Use comparable periods, an explicit timezone and a source. A null value means inconclusive.
-
-```sh
-python3 -m slate observe .slate/release.json .slate/sample.json --post
-```
-
-Omit `--post` to withhold the GitHub comment. A Centaur-backed release still sends the observation to Centaur. Each review accepts one final sample. Record the owner's next decision on the original issue.
-
-## Recovery
-
-After losing local files, use the numeric comment ID from your deployment receipt URL.
-
-```sh
-python3 -m slate restore 'OWNER/REPO#42' --comment 123
-```
-
-This reconstructs `.slate/release.json` from the plan and receipt, and rechecks the approval and PR. Sequential retries reuse matching posts. Use one writer per plan because concurrent GitHub writes can race.
+The first command verifies the report, plan and owner approval. The second uses your receipt's comment ID to recover a lost release file. Keep one writer per plan to avoid concurrent GitHub writes. A null measurement is inconclusive. The operator verifies deployment and attribution.

@@ -132,3 +132,25 @@ def restore(ref, comment_id):
     if release(plan, number, r["pr"], r["at"], r["evidence"]) != r:
         raise ValueError("release no longer matches GitHub")
     return {"op": "review", "plan": plan, "release": r, "run": receipt["run"]}
+
+
+def check_work(ref, number, expected_owner):
+    """Recover a plan from GitHub and verify its independent trust inputs."""
+    repo, parent = issue_ref(ref)
+    if number < 1 or number == parent:
+        raise ValueError("expected a separate plan issue")
+    item = gh(f"repos/{repo}/issues/{number}")
+    if "pull_request" in item:
+        raise ValueError("expected a plan issue, not a PR")
+    if not (item["body"] or "").startswith("<!-- slate-plan:"):
+        raise ValueError("expected a Slate plan")
+    plan = read_snapshot(item["body"] or "")
+    if not isinstance(plan, dict) or not same(plan_body(plan), item["body"]):
+        raise ValueError("modified plan issue")
+    project = plan["project"]
+    if project["issue"] != ref or project["owner"].lower() != expected_owner.lower():
+        raise ValueError("plan does not match the requested project and owner")
+    if capture(project) != project:
+        raise ValueError("original report changed, first review the new evidence")
+    comment = approval(plan, number)
+    return plan, comment["html_url"]

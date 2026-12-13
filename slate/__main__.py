@@ -6,11 +6,14 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import centaur, github, ollama
+from . import github
 from .core import (approved, due_at, evaluate, make_plan, plan_body, result_body,
                    timestamp, validate, verify)
 
-EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+PACKAGE = Path(__file__).resolve().parent
+EXAMPLES = PACKAGE.parent / "examples"
+HAS_CENTAUR = (PACKAGE / "centaur.py").is_file()
+HAS_OLLAMA = (PACKAGE / "ollama.py").is_file()
 
 
 def load(path):
@@ -53,18 +56,28 @@ def parse():
     p.add_argument("--github", action="store_true", help="read report from project.issue")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--draft", help="use a local JSON proposal")
-    group.add_argument("--ollama", metavar="MODEL", help="use an installed local Ollama model")
-    group.add_argument("--centaur", action="store_true", help="request an agent turn")
+    p.set_defaults(centaur=False, ollama=None)
+    if HAS_OLLAMA:
+        group.add_argument("--ollama", metavar="MODEL", help="use an installed local Ollama model")
+    if HAS_CENTAUR:
+        group.add_argument("--centaur", action="store_true", help="request an agent turn")
     p.add_argument("--out", type=Path, default=Path(".slate/plan.json"))
     p = subs.add_parser("publish", help="create or reuse a GitHub plan issue")
     p.add_argument("plan")
+    p = subs.add_parser("check", help="verify plan approval before editing code")
+    p.add_argument("issue", help="original OWNER/REPO#NUMBER")
+    p.add_argument("--plan-issue", required=True, type=int)
+    p.add_argument("--owner", required=True, help="expected reviewer login")
+    p.add_argument("--out", type=Path, help="optional local copy of the approved plan")
     p = subs.add_parser("release", help="check approval and PR, then record a deployment")
     p.add_argument("plan")
     p.add_argument("--plan-issue", type=int, required=True)
     p.add_argument("--pr", type=int, required=True)
     p.add_argument("--at", required=True, help="deployment timestamp with timezone")
     p.add_argument("--evidence", required=True, help="deployment URL or reference")
-    p.add_argument("--centaur", action="store_true", help="start durable review timer")
+    p.set_defaults(centaur=False)
+    if HAS_CENTAUR:
+        p.add_argument("--centaur", action="store_true", help="start durable review timer")
     p.add_argument("--out", type=Path, default=Path(".slate/release.json"))
     p.add_argument("--record", action="store_true", help="publish recovery receipt on original issue")
     p = subs.add_parser("restore", help="recover from your GitHub receipt")
@@ -87,11 +100,13 @@ def main(args):
             project = github.capture(project)
         validate(project)
         if args.centaur:
+            from . import centaur
             run = centaur.start({"op": "plan", "project": project})
             print("Centaur run:", run, file=sys.stderr)
             output = centaur.wait(run)
             plan = make_plan(project, output["draft"])
         elif args.ollama:
+            from . import ollama
             plan = make_plan(project, ollama.draft(project, args.ollama))
         else:
             plan = make_plan(project, load(args.draft))
@@ -99,6 +114,11 @@ def main(args):
         print(plan_body(plan))
     elif args.op == "publish":
         print(github.publish(load(args.plan)))
+    elif args.op == "check":
+        plan, url = github.check_work(args.issue, args.plan_issue, args.owner)
+        if args.out:
+            save(args.out, plan)
+        print(json.dumps({"id": plan["id"], "approval": url, "draft": plan["draft"]}))
     elif args.op == "restore":
         save(args.out, github.restore(args.issue, args.comment))
         print("Restored", args.out)
@@ -107,13 +127,18 @@ def main(args):
         verify(plan)
         record = github.release(plan, args.plan_issue, args.pr, args.at, args.evidence)
         params = {"op": "review", "plan": plan, "release": record}
-        run = centaur.start(params) if args.centaur else None
+        run = None
+        if args.centaur:
+            from . import centaur
+            run = centaur.start(params)
         state = {**params, "run": run}
         save(args.out, state)
         if args.record:
             print("Receipt:", github.record_release(state))
         print("Review due:", due_at(plan, args.at).isoformat())
-        print("Plan ID:", plan["id"], "· Centaur run:", run or "local")
+        print("Plan ID:", plan["id"])
+        if run:
+            print("Centaur run:", run)
     else:
         state = load(args.release)
         plan, record = state["plan"], state["release"]
@@ -121,8 +146,12 @@ def main(args):
         result = evaluate(plan, record["at"], sample)
         if timestamp(sample["observed_at"]) > datetime.now(timezone.utc):
             raise ValueError("observation cannot be in the future")
-        if state["run"] and centaur.observe(state["run"], sample) != result:
-            raise ValueError("Centaur result differs from local evaluation")
+        if state["run"]:
+            if not HAS_CENTAUR:
+                raise ValueError("this record requires the optional Centaur integration")
+            from . import centaur
+            if centaur.observe(state["run"], sample) != result:
+                raise ValueError("Centaur result differs from local evaluation")
         body = result_body(plan, record, result)
         print(body)
         if args.post:
@@ -132,6 +161,6 @@ def main(args):
 if __name__ == "__main__":
     try:
         main(parse())
-    except (KeyError, TypeError, ValueError, OSError, RuntimeError, OverflowError,
+    except (KeyError, TypeError, ValueError, AttributeError, OSError, RuntimeError, OverflowError,
             subprocess.SubprocessError) as exc:
         sys.exit(f"slate: {exc}")

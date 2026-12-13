@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Loop"
+  short_description: "Resume one project from GitHub evidence"
+  default_prompt: "Use $slate-loop to find the next step for this issue."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Review"
+  short_description: "Check a release against the agreed target"
+  default_prompt: "Use $slate-review to evaluate the observed result."

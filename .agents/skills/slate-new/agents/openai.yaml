@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate New"
+  short_description: "Capture a report without investigating it"
+  default_prompt: "Use $slate-new to capture a report about missing exports."

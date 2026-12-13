@@ -1,34 +1,50 @@
 # Slate
 
-**Did the change solve the problem?** Slate turns a GitHub issue into a proposed plan, checks for the owner's approval and compares a post-release measurement with the original target.
+Turn a customer report into a change you can measure. Slate runs inside **Codex** or **Claude Code** using your existing model. GitHub keeps the evidence between sessions.
 
-## Try it in a minute
+## Try a preview
 
-From this directory with Python 3.11+ run
+Open this checkout in either assistant. Use one of these prompts. The preview stays in chat and needs no GitHub login.
 
-```sh
-python3 -m slate demo
-python3 -m unittest -v
+**Codex**
+
+```text
+$slate-new Preview only. A customer says month-end exports time out. Just add an index.
 ```
 
-No installation, credentials or model required. The demo uses a scripted proposal and synthetic data. Follow-ups fall from 120 to 92 per 1,000 tasks. The target was 80, so Slate recommends investigating the gap.
+**Claude Code**
 
-## Try a real model
-
-Choose one command. Each writes a local plan and leaves GitHub untouched.
-
-```sh
-# With the Slate overlay installed in Centaur
-python3 -m slate plan examples/project.json --centaur --out .slate/centaur.json
-
-# With Ollama running locally and a downloaded model
-python3 -m slate plan examples/project.json --ollama MODEL_NAME --out .slate/local.json
+```text
+/slate-new Preview only. A customer says month-end exports time out. Just add an index.
 ```
 
-Centaur coordinates agent execution and the review timer. Ollama is a shortcut for trying a draft. Both use the same approval and measurement rules.
+The report should preserve the customer's words, separate the suggested fix from the desired result and leave the cause unverified.
 
-## What works in this MVP
+## Add Slate to your project
 
-One issue, one proposed intervention, one owner, one merged PR and one numeric metric. People verify the premise, ship the change and supply deployment evidence. An operator or analytics job submits the observation. Slate does not merge code, collect telemetry or claim the change caused the result.
+From the Slate checkout, target the root of a trusted Git repository. Use Python 3.11+ and an authenticated GitHub CLI for the full workflow.
 
-[Centaur setup](CENTAUR.md) · [GitHub walkthrough](GITHUB.md) · [Design and test notes](LEARNING.md)
+```sh
+python3 scripts/install.py /path/to/project --dry-run
+python3 scripts/install.py /path/to/project
+```
+
+Add `--target codex` or `--target claude` for just one assistant. Start a new session in that project. The installer copies skills and a Python helper into the repo. It refuses conflicts and never commits changes. Review the files before sharing. Keep working data in the ignored `.slate/` folder.
+
+## Commands
+
+Use `$` in Codex or `/` in Claude Code. For ongoing work, start with `slate-loop` and the issue URL.
+
+| Skill | Purpose |
+| --- | --- |
+| slate-new | Capture the report |
+| slate-triage | Test claims against evidence |
+| slate-plan | Draft a measurable change for approval |
+| slate-work | Check approval and implement one change |
+| slate-review | Compare a supplied measurement with the target |
+| slate-loop | Find the next action for one project |
+| slate-list | Summarize outstanding work in a repo |
+
+The assistant runs when invoked. People approve plans and own release decisions. No separate model server or background service is required.
+
+[Build plan](BUILD_PLAN.md) · [GitHub walkthrough](GITHUB.md) · [Learning log](LEARNING.md)

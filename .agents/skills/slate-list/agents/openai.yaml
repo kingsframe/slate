@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate List"
+  short_description: "Summarize Slate projects in one repository"
+  default_prompt: "Use $slate-list to summarize outstanding projects."
