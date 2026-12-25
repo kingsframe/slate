@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import github, telemetry
+from . import github, note, telemetry
 from .core import (approved, due_at, evaluate, make_plan, plan_body, result_body,
                    timestamp, validate, verify)
 
@@ -49,8 +49,9 @@ def demo():
 
 
 def parse():
-    parser = argparse.ArgumentParser(prog="python3 -m slate", description="Slate · track one measurable change")
+    parser = argparse.ArgumentParser(prog="python3 -m slate", description="Slate · plan and verify one change")
     subs = parser.add_subparsers(dest="op", required=True)
+    note.register(subs)
     telemetry.register(subs)
     subs.add_parser("demo", help="run a synthetic case without credentials")
     p = subs.add_parser("plan", help="draft a plan without writing to GitHub")
@@ -94,6 +95,8 @@ def parse():
 
 
 def main(args):
+    if args.op == "note":
+        return note.run(args)
     if args.op == "telemetry":
         return telemetry.manage(args)
     try:

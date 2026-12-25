@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slate Feature"
+  short_description: "Plan, try and revise a local feature"
+  default_prompt: "Use $slate-feature to plan a local feature with me before editing."

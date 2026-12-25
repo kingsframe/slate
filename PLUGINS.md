@@ -1,19 +1,23 @@
 # Install Slate once
 
-Use either command set in your terminal. These install the plugin from this repository for your user account. Keep the seven standalone skills as an alternative for project installs.
-
 ## Codex CLI
 
+For the local feature workflow, install the v0.2.0 pilot from this branch.
+
 ```sh
-codex plugin marketplace add kingsframe/slate
+codex plugin marketplace add kingsframe/slate --ref codex-pilot
 codex plugin add slate@kingsframe
 ```
 
-In a new session, select `slate:slate` from the `$` picker.
+Open a new Codex session in your Git checkout. Select `slate:slate` from the `$` picker.
 
 ```text
-$slate:slate Month-end exports time out. Just add an index.
+$slate:slate Help me plan a local feature before editing.
 ```
+
+Describe the idea in your own words. Use Python 3.11+ for the [local note](PRIVACY.md#local-feature-note). Slate asks before adding an exclude to Git. Approve code changes separately. To continue later, open the same checkout and ask `$slate:slate Resume my local feature.`
+
+If Codex cannot edit Git metadata, you can add the line `/.slate/feature.md` to the file named by `git rev-parse --git-path info/exclude`. Run `git check-ignore -v .slate/feature.md` to confirm the rule before saving.
 
 ## Claude Code
 
@@ -21,18 +25,20 @@ $slate:slate Month-end exports time out. Just add an index.
 claude plugin install slate --marketplace kingsframe/slate
 ```
 
-In a new session, use `/slate` or the full name `/slate:slate`.
+Open a new session. Use `/slate` or the full name `/slate:slate`.
 
 ```text
 /slate Month-end exports time out. Just add an index.
 ```
 
-## What happens next
+## Shared workflows
 
-A pasted report yields a chat-only preview. With Python 3.11+ and an authenticated GitHub CLI, ask Slate to file the report or pass an issue URL to resume. The plugin reads the same seven workflows as the [project installer](README.md) and runs its bundled Python helper with your project as the working directory. [Telemetry](PRIVACY.md) defaults to off.
+Both plugins support seven report and GitHub workflows. A pasted report yields a chat-only preview. With Python 3.11+ and an authenticated GitHub CLI, ask Slate to file it or pass an issue URL to resume. Local feature planning is available in Codex only.
 
-To uninstall, run `codex plugin remove slate@kingsframe` or `claude plugin uninstall slate@kingsframe`.
+The plugin runs its bundled Python helper from your project root. [Telemetry](PRIVACY.md) defaults to off. For standalone skills see the [project installer](README.md#alternative-project-install).
+
+To uninstall, run `codex plugin remove slate@kingsframe` or `claude plugin uninstall slate@kingsframe`. Local notes stay in their checkouts.
 
 ## Check a checkout
 
-Run `python3 scripts/check_skills.py --plugins` from this repository. Add `--target codex` or `--target claude` to check one CLI. The test installs into a temporary home, verifies discovery and runs an offline demo.
+Run `python3 scripts/check_skills.py --plugins` from this repository. Add `--target codex` or `--target claude` to check one CLI. This installs into a temporary home, verifies discovery and runs an offline demo.

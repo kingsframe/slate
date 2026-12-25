@@ -12,7 +12,9 @@ def files(source, target):
     """Keep the installed checkout self-contained, including on Windows."""
     for app in ("codex", "claude") if target == "both" else (target,):
         base = Path(".agents" if app == "codex" else ".claude") / "skills"
-        for folder in sorted((source / ".agents/skills").glob("slate-*")):
+        # Use each assistant's skill names, then read the originals without following symlinks.
+        for entry in sorted((source / base).glob("slate-*")):
+            folder = source / ".agents/skills" / entry.name
             md = (folder / "SKILL.md").read_text(encoding="utf-8")
             yield base / folder.name / "SKILL.md", md.replace("python3 -m slate", "python3 .slate-tools")
             if app == "codex":

@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,13 +10,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from scripts.check_skills import EXPECTED
 from scripts.install import install, SOURCE
 from slate import github
 from slate.__main__ import main, parse
 from slate.core import make_plan, plan_body
 from tests.test_cycle import approval_comment, proposal
 
-SKILLS = {"slate-" + name for name in ("new", "triage", "plan", "work", "loop", "review", "list")}
+SKILLS = {".agents": EXPECTED["codex"], ".claude": EXPECTED["claude"]}
 
 
 class NativeInstall(unittest.TestCase):
@@ -29,22 +31,28 @@ class NativeInstall(unittest.TestCase):
         with redirect_stdout(StringIO()):
             return install(self.root, *args, **kwargs)
 
-    def test_shared_sources(self):
-        for name in SKILLS:
+    def test_skill_sources(self):
+        for harness, expected in SKILLS.items():
+            self.assertEqual({p.name for p in (SOURCE / harness / "skills").glob("slate-*")}, expected)
+        for name in EXPECTED["codex"]:
+            skill = SOURCE / ".agents/skills" / name
+            text = (skill / "SKILL.md").read_text()
+            self.assertIn("name: " + name + "\n", text)
+            self.assertIn("description: >-", text)
+            self.assertLess(len(text.splitlines()), 150)
+            self.assertIn("$" + name, (skill / "agents/openai.yaml").read_text())
+        for name in EXPECTED["claude"]:
             src = SOURCE / ".agents/skills" / name / "SKILL.md"
             self.assertEqual(src.read_bytes(), (SOURCE / ".claude/skills" / name / "SKILL.md").read_bytes())
-            self.assertIn("name: " + name + "\n", src.read_text())
-            self.assertIn("description: >-", src.read_text())
-            self.assertLess(len(src.read_text().splitlines()), 150)
 
     def test_copy_into_other_repo(self):
         count = self.apply(dry_run=True)
         self.assertFalse((self.root / ".agents").exists())
         self.assertEqual(self.apply(), count)
         self.assertEqual(self.apply(), 0)
-        for harness in (".agents", ".claude"):
+        for harness, expected in SKILLS.items():
             base = self.root / harness / "skills"
-            self.assertEqual({p.name for p in base.iterdir()}, SKILLS)
+            self.assertEqual({p.name for p in base.iterdir()}, expected)
             content = (base / "slate-plan/SKILL.md").read_text()
             self.assertIn("python3 .slate-tools plan", content)
             self.assertNotIn("python3 -m slate", content)
@@ -61,10 +69,27 @@ class NativeInstall(unittest.TestCase):
         subprocess.run(["git", "check-ignore", "-q", ".slate/42-v1/plan.json"],
                        cwd=self.root, check=True)
 
-    def test_single_harness(self):
+    def test_claude_only(self):
         self.apply("claude")
         self.assertFalse((self.root / ".agents").exists())
-        self.assertTrue((self.root / ".claude/skills/slate-work/SKILL.md").exists())
+        self.assertEqual({p.name for p in (self.root / ".claude/skills").iterdir()}, EXPECTED["claude"])
+
+    def test_codex_only(self):
+        self.apply("codex")
+        self.assertFalse((self.root / ".claude").exists())
+        feature = Path(".agents/skills/slate-feature")
+        ui = feature / "agents/openai.yaml"
+        self.assertEqual((self.root / ui).read_bytes(), (SOURCE / ui).read_bytes())
+        content = (self.root / feature / "SKILL.md").read_text()
+        self.assertIn("python3 .slate-tools note read", content)
+        self.assertIn("python3 .slate-tools note save", content)
+        self.assertNotIn("python3 -m slate", content)
+        env = {"PATH": os.environ["PATH"], "HOME": str(self.root.parent)}
+        note = subprocess.check_output([sys.executable, ".slate-tools", "note", "read"],
+                                       cwd=self.root, env=env, text=True)
+        self.assertIn("version: missing", note)
+        self.assertIn("ignored: yes", note)
+        self.assertFalse((self.root / ".slate/feature.md").exists())
 
     def test_conflict_caught_before_any_write(self):
         p = self.root / ".claude/skills/slate-work/SKILL.md"

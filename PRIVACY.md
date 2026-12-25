@@ -1,4 +1,14 @@
-# Optional usage metrics
+# Local notes and optional usage metrics
+
+## Local feature note
+
+Codex can save one plaintext file, `.slate/feature.md`, in your Git checkout. It contains your goal, decisions, checks, results and feedback. The helper checks Git ignores the file before saving and refuses tracked files. With permission it appends `/.slate/feature.md` to Git’s local `info/exclude`. That rule applies to linked worktrees. Each checkout has its own note.
+
+An ignore rule keeps the file out of ordinary Git adds. It does not encrypt it or prevent a forced add, backups or access by other local tools. Codex reads the note into model context on resume. Keep secrets and raw data out. Delete the file to forget the saved plan in that checkout. Uninstalling Slate or resetting telemetry leaves it in place.
+
+Local note commands send no Slate telemetry, even with metrics enabled.
+
+## Usage metrics
 
 **Off by default.** A preview stays in chat. Slate collects no usage events until you opt in. Your choice applies to all Slate projects and both assistants under this OS account.
 
