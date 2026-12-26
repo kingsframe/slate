@@ -9,7 +9,8 @@ import sys
 import tempfile
 import threading
 
-EXPECTED = {"slate-" + word for word in "new triage plan work loop review list".split()}
+SHARED = {"slate-" + word for word in "new triage plan work loop review list".split()}
+EXPECTED = {"codex": SHARED | {"slate-feature"}, "claude": SHARED}
 
 
 def codex(env):
@@ -63,19 +64,22 @@ def check(name):
         env = {"PATH": os.environ["PATH"], "HOME": home, "CODEX_HOME": home}
         found = {"codex": codex, "claude": claude}[name](env)
     # In the plugin source tree, Codex namespaces the project skills too.
-    missing = EXPECTED - {skill.removeprefix("slate:") for skill in found}
+    expected = EXPECTED[name]
+    skills = {skill.removeprefix("slate:") for skill in found}
+    missing = expected - skills
     if missing:
         raise SystemExit(f"{name}: missing {sorted(missing)}")
-    print(f"{name}: found all {len(EXPECTED)} Slate skills")
+    unexpected = {skill for skill in skills - expected if skill.startswith("slate-")}
+    if unexpected:
+        raise SystemExit(f"{name}: unexpected {sorted(unexpected)}")
+    print(f"{name}: found all {len(expected)} Slate skills")
 
 
 def check_plugin(name):
     """Install from this checkout, then discover and run from another directory."""
     source = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix="slate check ") as home, chdir(home):
-        env = {"PATH": os.environ["PATH"], "HOME": home, "CODEX_HOME": home,
-               "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-               "ANTHROPIC_API_KEY": "fixture", "ANTHROPIC_BASE_URL": "http://127.0.0.1:1"}
+        env = {"PATH": os.environ["PATH"], "HOME": home, "CODEX_HOME": home}
 
         def run(*args):
             return subprocess.check_output(args, env=env, text=True, timeout=30)
@@ -86,6 +90,8 @@ def check_plugin(name):
             root = Path(json.loads(data)["installedPath"])
             found = codex(env)
         else:
+            env.update(CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
+                       ANTHROPIC_API_KEY="fixture", ANTHROPIC_BASE_URL="http://127.0.0.1:1")
             run("claude", "plugin", "install", "slate", "--marketplace", source)
             plugins = json.loads(run("claude", "plugin", "list", "--json"))
             root = next(Path(p["installPath"]) for p in plugins if p["id"] == "slate@kingsframe")
@@ -93,16 +99,28 @@ def check_plugin(name):
 
         if "slate:slate" not in found:
             raise SystemExit(f"{name}: missing Slate plugin command")
-        files = [Path(".agents/skills") / s / "SKILL.md" for s in EXPECTED]
+        expected = EXPECTED[name]
+        files = [Path(f".{name}-plugin/plugin.json"), Path("skills/slate/SKILL.md"), Path("__main__.py")]
+        for skill in expected:
+            folder = Path(".agents/skills") / skill
+            files.append(folder / "SKILL.md")
+            if name == "codex":
+                files.append(folder / "agents/openai.yaml")
         files.extend(p.relative_to(source) for p in (source / "slate").glob("*.py"))
         for rel in files:
-            if (root / rel).read_bytes() != (source / rel).read_bytes():
-                raise SystemExit(f"{name}: stale plugin file {rel}")
+            if not (root / rel).is_file() or (root / rel).read_bytes() != (source / rel).read_bytes():
+                raise SystemExit(f"{name}: missing or stale plugin file {rel}")
+        if name == "codex":
+            run("git", "init", "-q", "project")
+            with chdir("project"):
+                note = run(sys.executable, "-IB", root, "note", "read")
+                if not note.startswith("version: missing\n") or Path(".slate").exists():
+                    raise SystemExit("codex: expected a read-only check of a missing note")
         if "Mode: off" not in run(sys.executable, "-IB", root, "telemetry", "status"):
             raise SystemExit(f"{name}: expected telemetry off in a fresh install")
         if "Target missed" not in run(sys.executable, "-IB", root, "demo"):
             raise SystemExit(f"{name}: plugin demo failed")
-        print(f"{name}: found slate:slate with all seven workflows, offline demo passed")
+        print(f"{name}: found slate:slate with {len(expected)} workflows, offline demo passed")
 
 
 if __name__ == "__main__":

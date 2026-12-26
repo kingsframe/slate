@@ -1,7 +1,7 @@
 ---
 name: slate-new
 description: >-
-  Capture a new customer report or feature request in Slate. Use for a new problem, including a preview before filing a GitHub issue.
+  Preview a customer report in chat or capture a report or feature request as a GitHub issue.
 ---
 
 # Capture a report

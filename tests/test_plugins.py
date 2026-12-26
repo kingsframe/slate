@@ -32,10 +32,12 @@ class Plugins(unittest.TestCase):
 
     def test_router_reuses_every_workflow(self):
         router = (ROOT / "skills/slate/SKILL.md").read_text()
-        routes = {line.split("|")[2].strip() for line in router.splitlines()
-                  if line.startswith("|") and "slate-" in line}
-        self.assertEqual(routes, EXPECTED)
-        for skill in routes:
+        routes = [(line.split("|")[1], line.split("|")[2].strip()) for line in router.splitlines()
+                  if line.startswith("|") and "slate-" in line]
+        self.assertCountEqual([skill for _, skill in routes], EXPECTED["codex"])
+        self.assertCountEqual([skill for request, skill in routes if "Codex only" not in request],
+                              EXPECTED["claude"])
+        for _, skill in routes:
             self.assertTrue((ROOT / ".agents/skills" / skill / "SKILL.md").is_file())
 
     def test_runtime_uses_plugin_code_and_project_working_directory(self):
@@ -45,6 +47,10 @@ class Plugins(unittest.TestCase):
             (project / "slate.py").write_text("raise RuntimeError('wrong module')")
             env = {"PATH": os.environ["PATH"], "HOME": home, "PYTHONPATH": str(project)}
             cli = [sys.executable, "-IB", ROOT]
+            subprocess.run(["git", "init", "-q"], cwd=project, env=env, check=True)
+            note = subprocess.check_output([*cli, "note", "read"], cwd=project, env=env, text=True)
+            self.assertIn("version: missing", note)
+            self.assertFalse((project / ".slate").exists())
             run = subprocess.check_output(
                 [*cli, "plan", ROOT / "examples/project.json",
                  "--draft", ROOT / "examples/draft.json"],
