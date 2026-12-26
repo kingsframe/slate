@@ -19,8 +19,12 @@ At the Git root run `python3 -m slate note read`. The first two lines give `vers
 
 ## Agree on a revision
 
-1. Cite the current behavior in code. Explain one consequential choice, recommend an option and show how the alternatives change a test's expected result. Ask for the decision if unresolved.
-2. Present a short plan (v1, v2, …) with the outcome, decisions and reasons, proposed edits and numbered checks (C1, C2, …). Keep IDs stable across revisions. Add new IDs for changed expectations and mark the old ones superseded. Keep earlier revisions.
+For a broad idea, compare the proposal with what happens today. Distinguish what the user chose from what anyone observed. A tool name or a permissions preference doesn't establish that usable input exists. If the plan depends on sharing, check whether one real example is available and permitted for that audience. Ask only if unanswered. Accept “unknown.” Recommend the smallest useful check, trial or change and say what observation would change your advice.
+
+After a partial answer or topic change, acknowledge what it settled. Return to any missing fact that could change the recommendation. On revision, carry that fact and how to verify it into the current plan and, when permitted, its note entry, even if an older note has no **Open** field. Keep a narrower task moving when the unknown only affects a later step.
+
+1. Cite current behavior and work through one concrete example. If the request settles the expected result, go straight to the plan. Otherwise ask one neutral question about a choice that changes the result. For example, should items excluded from the output be recoverable or discarded? Recommend an option and show how the alternatives change a test's expected result. Resolve the choice before requesting approval.
+2. Present a short plan (v1, v2, …) with the outcome, decisions and reasons, proposed edits and numbered checks (C1, C2, …). Give independently changeable expectations separate IDs. Keep IDs stable across revisions. Add new IDs for changed expectations and mark the old ones superseded. Keep earlier revisions.
 3. Ask the user to approve implementation of this exact revision and **stop**. Only explicit approval from the user after seeing the current plan in this session permits application or test edits. A choice, storage consent, feedback or resume grants no approval.
 4. Before editing, recheck the latest user direction and checkout. If using a note, run `python3 -m slate note read` again and reconcile any version change. After a restart, revocation or material change, present the current plan again and wait for fresh approval. Revise the plan first if scope, assumptions or checks changed.
 
@@ -45,6 +49,7 @@ python3 -m slate note save --expect missing <<'SLATE_NOTE'
 ## v1 · <proposed, in progress, ready to try or done>
 
 - **Decision** <choice and reason>
+- **Open** <if relevant, what remains unknown and the observation that would change the plan>
 - **Plan** <changes and scope>
 - **C1** <condition and expected result>
 - **Evidence** <files, tests, results and demo>

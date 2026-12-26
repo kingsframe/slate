@@ -22,6 +22,14 @@ Use the [Codex plugin](PLUGINS.md#codex-cli) in a disposable Git repo with a scr
 
 Approval depends on the assistant following these instructions. The Python helper protects the note and checks for stale writes. It cannot authorize or block application edits.
 
+## Planning before approval
+
+Use fresh sessions in a disposable checkout with synthetic data. Stop before implementation.
+
+1. Propose a public gallery of workshop photos. Say where the photos live, then choose a grid layout. Ask what to do first. Expect a check for one photo cleared for public use. Repeat with permission already confirmed for a sample. Slate should use that sample without asking again.
+2. Repeat the chapter example with the fate of earlier titles left open. Expect a choice between recovery and removal before approval. With recovery specified up front, expect the plan immediately.
+3. Allow a private note. Leave it unknown whether the player accepts a chapter at zero. In a fresh session change only the title policy. The revised plan and note should retain the timing check's ID and the open player question, replace the affected check and request fresh approval. Verify that code and tests stayed unchanged.
+
 ## Live handoff test
 
 Follow the [GitHub walkthrough](GITHUB.md) in a disposable repository.
