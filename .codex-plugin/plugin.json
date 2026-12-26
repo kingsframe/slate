@@ -1,6 +1,6 @@
 {
   "name": "slate",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Plan and resume local features, or investigate customer reports and check results after release.",
   "skills": "./skills/",
   "interface": {

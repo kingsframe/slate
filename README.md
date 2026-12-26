@@ -4,7 +4,7 @@ Take a feature idea through a working first version and a revision in Codex. Sla
 
 ## Try a local feature
 
-[Install the Codex plugin](PLUGINS.md#codex-cli) and open a Git checkout with Python 3.11+.
+[Install Slate v0.3.0](PLUGINS.md#codex-cli) or [upgrade from the Codex pilot](PLUGINS.md#switch-versions). Open a Git checkout with Python 3.11+.
 
 > `$slate:slate` I want chapter timestamps to follow a trim from the start of a video. Help me decide what to do with titles inside the cut. Plan before editing.
 
