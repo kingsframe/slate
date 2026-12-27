@@ -2,10 +2,10 @@
 
 ## Codex CLI
 
-Install Slate v0.3.0 from the release tag. If you already added the Kingsframe marketplace from the pilot branch, follow [Switch versions](#switch-versions) first.
+Install Slate v0.3.1 from the release tag. If the Kingsframe marketplace is already registered, follow [Switch versions](#switch-versions) first.
 
 ```sh
-codex plugin marketplace add kingsframe/slate --ref v0.3.0
+codex plugin marketplace add kingsframe/slate --ref v0.3.1
 codex plugin add slate@kingsframe
 codex plugin list --marketplace kingsframe
 ```
@@ -22,16 +22,16 @@ If Codex cannot edit Git metadata, you can add the line `/.slate/feature.md` to 
 
 ### Switch versions
 
-To upgrade from the Codex pilot, remove the old marketplace registration and install from the release tag. Codex replaces the cached plugin. Private notes stay in their project checkouts.
+To upgrade from v0.3.0 or the Codex pilot, replace the Kingsframe marketplace registration and install from the new tag. Codex replaces the cached plugin. Private notes stay in their project checkouts.
 
 ```sh
 codex plugin marketplace remove kingsframe
-codex plugin marketplace add kingsframe/slate --ref v0.3.0
+codex plugin marketplace add kingsframe/slate --ref v0.3.1
 codex plugin add slate@kingsframe
 codex plugin list --marketplace kingsframe
 ```
 
-Check that Slate is enabled at version `0.3.0` and open a new session. To return to the [v0.2.0 pilot](https://github.com/kingsframe/slate/commit/bf3bece2b56fe133b3c4186749fb0f7fc9120260), repeat the switch with `--ref codex-pilot` and check for `0.2.0`.
+Check that Slate is enabled at version `0.3.1` and open a new session in the same checkout. To roll back to [v0.3.0](https://github.com/kingsframe/slate/releases/tag/v0.3.0), repeat the switch using `--ref v0.3.0` and check for `0.3.0`. The [v0.2.0 pilot](https://github.com/kingsframe/slate/commit/bf3bece2b56fe133b3c4186749fb0f7fc9120260) remains available using `--ref codex-pilot`.
 
 ## Claude Code
 

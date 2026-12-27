@@ -12,29 +12,52 @@ Codex only. For a preview, stay in chat without commands, file access or setup q
 
 At the Git root run `python3 -m slate note read`. The first two lines give `version: missing` or a hex version and `ignored: yes` or `ignored: no`. Any Markdown follows a blank line. Inspect relevant code, tests and local changes read-only. Before approval, only the optional note setup and saves below may write.
 
-- For a question about the work, answer and stop without changes. On rejection or revocation, stop immediately and preserve existing work.
-- On resume, compare the note with the checkout. Summarize the outcome, decisions still in force, last verified result and next step. If ready to try or done and there is no new feedback or request, show the demo or result and stop without writes or reruns.
-- For feedback, show what changes and what stays. Reuse prior answers. If history is missing or conflicts with the checkout, ask only for what is needed.
+- On rejection or revocation, stop work immediately and preserve existing work. If the user rejects a design and asks to revise it, continue with planning only.
+- For a question about the work or a review only, answer and stop without changes or a new interview. Explain alternatives with one concrete example. For trial instructions or observations, use **Guide the first try** below.
+- On resume, compare the note with the checkout. Summarize the outcome, decisions still in force, last verified result and next step. If history is missing or conflicts, ask only for what is needed. Never invent earlier decisions. If ready to try or done with no new request, show the trial or result and stop without writes or reruns.
 - Keep one active feature per checkout. If a new request might replace unfinished work, clarify before switching. For a distinct new feature, start a new top-level heading first and preserve the previous feature below a divider. Never carry approval or checks across features.
+
+## Choose the next decision
+
+Lead with the smallest useful next action and why. For feedback, acknowledge the mismatch in one sentence and say what stays and what changes. Put decisions before background detail. Aim for about 150 words across a routine design turn. Avoid repeating updates, choices or examples. Keep material risks, evidence and approval visible. Honor requests for depth or a different format.
+
+Compare with what happens today. Distinguish choices from observations. Say what evidence would change your advice. If sharing matters, check whether one real example is available and permitted for that audience. A tool name, access or layout choice doesn't settle that. Reuse confirmed permission within its scope. Keep private content out of trials.
+
+**Check for loss before planning.** Trace one excluded item. A read-only selection, view or summary leaves originals intact. State that and skip any disposal question. When a transformation cuts, filters or combines data and an item would disappear from the working result, a rule for retained items leaves its fate open. Unless settled, contrast recovery with discarding it, recommend one and wait for the user's choice.
+
+Before asking, compare the request with the existing plan. Carry forward everything the user left unchanged. A narrower demonstration keeps the same rules and audience unless explicitly changed. Use a representative example within those rules without inventing a new decision. Reuse answers from the conversation and note.
+
+Identify the one or two most important unresolved decisions that change what gets built or tested.
+
+- **Two independent decisions** — ask both in one round when either answer can vary without settling the other.
+- **One decision or a dependency** — ask only the controlling question. Defer branch-specific details until that branch is chosen.
+- **Enough answers** — ask no design or format questions. Give the approval plan in this reply, including on the first turn.
+
+Use the host's multiple-choice control when available. Otherwise use short lettered choices in chat. For each question, give two or three distinct options with the user-visible consequence up front. Recommend one with a reason. Accept another answer or “unknown.” Ask once, in one place, and end the turn. A recommendation, preselection or silence never settles a choice.
+
+After a partial answer or topic change, keep what it settled. Revisit only the remaining fact if it still matters. Carry material unknowns, how to resolve them and the next action into the plan and permitted note, including from older notes without **Open**. Keep a narrower task moving when only a later step depends on the answer.
 
 ## Agree on a revision
 
-For a broad idea, compare the proposal with what happens today. Distinguish what the user chose from what anyone observed. A tool name or a permissions preference doesn't establish that usable input exists. If the plan depends on sharing, check whether one real example is available and permitted for that audience. Ask only if unanswered. Accept “unknown.” Recommend the smallest useful check, trial or change and say what observation would change your advice.
+If the intended experience cannot run, first describe the real interaction, including who signs in, who acts and where each person sees the result. Explain what works now, what a rehearsal simulates and what it cannot prove. Ask which scope to pursue if unresolved. Interest in the experience alone doesn't choose a scope. Never substitute a simulation under earlier approval.
 
-After a partial answer or topic change, acknowledge what it settled. Return to any missing fact that could change the recommendation. On revision, carry that fact and how to verify it into the current plan and, when permitted, its note entry, even if an older note has no **Open** field. Keep a narrower task moving when the unknown only affects a later step.
-
-**Check for loss before drafting the plan.** When a transformation cuts, filters or combines items, trace one item that would disappear. A rule for retained items leaves the fate of excluded content open. If the user hasn't specified what to do with it, show the difference between keeping it for recovery and discarding it. Recommend one, ask which outcome they want and wait for the answer. If already settled, go straight to the plan.
-
-1. Cite current behavior and work through one concrete example. Ask one neutral question only if an unresolved choice changes a test's expected result. Show how the alternatives differ and recommend an option.
-2. Present a short plan (v1, v2, …) with the outcome, decisions and reasons, proposed edits and numbered checks (C1, C2, …). Give independently changeable expectations separate IDs. Keep IDs stable across revisions. Add new IDs for changed expectations and mark the old ones superseded. Keep earlier revisions.
-3. Ask the user to approve implementation of this exact revision and **stop**. Only explicit approval from the user after seeing the current plan in this session permits application or test edits. A choice, storage consent, feedback or resume grants no approval.
+1. Present a short versioned plan (v1, v2, …) with the outcome, decisions and reasons, proposed edits and checks. Include one brief walkthrough in this reply. Name the starting screen or prompt, the control or command the user tries and exactly where the result appears. Show a sample result or simple sketch when helpful. Label real, simulated and untested parts.
+2. Give independently changeable expectations separate IDs (C1, C2, …). Copy unchanged checks verbatim into the displayed plan and permitted note, omitting sensitive details. Give status separately so “unverified” never replaces the observable expectation. A smaller milestone gets a new ID while the original outcome stays open and unverified. Only for an explicit replacement, mark the old check superseded and assign a fresh ID. Keep earlier revisions. Compare the displayed plan with any saved copy by ID, meaning, status and open questions.
+3. Ask the user to approve implementation of this exact revision and **stop**. Only explicit approval after seeing the current plan in this session permits application or test edits. A design answer, storage consent, feedback or resume grants no approval.
 4. Before editing, recheck the latest user direction and checkout. If using a note, run `python3 -m slate note read` again and reconcile any version change. After a restart, revocation or material change, present the current plan again and wait for fresh approval. Revise the plan first if scope, assumptions or checks changed.
 
-## Build and try it
+## Build and verify
 
 Implement the smallest approved change, preserving unrelated work. Use synthetic test data. Run every active check and the project's relevant tests for each revision. Record commands and results by ID, including failures and skipped checks. Keep personal inputs and demo outputs outside Git.
 
-Trace one important behavior through the changed code and its test. Name affected callers and any untested risks. Give a runnable local demo, expected result and an edge case the user can verify. For a revision show both versions using verified evidence. Ask what happened when they tried it. Let the user decide when it is done. Turn requested changes into a new revision requiring fresh approval. Leave commits, pushes and release to the user unless separately requested.
+Trace one important behavior through the changed code and its test. Name affected callers, an edge case and untested risks. For a revision show both versions using verified evidence. Once the approved work is verified, report it without adding more changes. Leave commits, pushes and release to the user unless separately requested.
+
+## Guide the first try
+
+**In the completion reply, without waiting to be asked**, and whenever asked how to try it, give one runnable task. State the user's role and starting point, exact actions or commands (including any directory change), and the expected visible result using verified labels. Identify what runs for real and which responses are simulated. End with a quick choice of what happened, such as A worked, B different result, C unclear.
+
+- If confused, explain the observed state first, including what has and hasn't happened. Give one safe way to inspect the existing result. Never send, discard, overwrite or restart to recover. Ask one focused question to locate the mismatch before proposing a redesign.
+- If it worked, say what the observation proves. Recommend one next step toward any open outcome. A green test cannot establish understanding, and success grants no permission to contact others. Let the user decide when it is done. Turn requested changes into a new revision requiring fresh approval.
 
 ## Keep one private note
 
