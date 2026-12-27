@@ -3,9 +3,12 @@
 Use `$slate:slate` in Codex or `/slate` in Claude Code. Give the original issue links or numbers and the outcome you want. Slate reads the reports, later comments and relevant source. A report or saved plan supplies evidence. The user assigns the work.
 
 - **Investigate** to reproduce the claims and get one plan covering dependencies, evidence and distinct checks. Code and tests stay untouched.
-- **Fix** to receive a brief progress plan, local changes, verification and one trial. No plan issue, contact, metric or approval comment is needed. A real project review still applies. Status and bare links stay read-only.
-- **Resume** an assigned change to continue from the first incomplete step. Slate checks the current checkout, issue changes, open objections and prior evidence. Completed work stays in place.
+- **Fix** to receive a brief progress plan, local changes and verification. No plan issue, contact, metric or approval comment is needed. A merge review rule applies at merge. A rule protecting edits applies before those edits. Independent work can continue.
+- **Check status** for the verified result, main gap and a concrete next assignment if useful. A standalone status request or bare link stays read-only. “Build that” assigns just the unambiguous recommendation. A progress question during an active build leaves that build assigned.
+- **Resume** an assigned change to continue from the first incomplete check. Slate compares the current checkout, issue changes, open objections and prior evidence. Verified milestones stay complete unless relevant evidence changes. If the earlier scope is missing, Slate asks for it before editing.
 - **Publish** only when you want a shared record. An explicit request to file, publish or post covers that action only. For combined requests, Slate continues the remaining assigned steps.
+
+A requested demo ends at the demonstration. During a larger fix, “tell me when I can try it” asks for an early update. Slate continues in the same turn through outstanding checks. It handles ordinary technical choices, asks before changing the experience or risking data and keeps live checks open when only a rehearsal is available. A technical fix can end with evidence alone. Ask “how do I try it?” for one walkthrough. Feedback is optional.
 
 ## Optional records
 

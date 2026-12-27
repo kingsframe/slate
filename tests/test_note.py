@@ -73,6 +73,37 @@ class LocalNote(unittest.TestCase):
         self.assertEqual(before, self.rules.read_bytes())
         self.assertFalse((self.home / ".local/state/slate").exists())
 
+    def test_resume_older_milestone_after_an_intervening_save(self):
+        (self.project / ".gitignore").write_text(".slate/\n")
+        before = self.rules.read_bytes()
+        old = ("# Museum\n\n**Outcome** The guide sees the latest publication.\n"
+               "## v1 · Ready to try\n- **C1** A saved tour opens.\n"
+               "- **Evidence** C1 passed.\n- **Next** Connect the editor.\n")
+        self.path.parent.mkdir()
+        self.path.write_text(old)
+
+        def read():
+            header, body = self.cli("read").split("\n\n", 1)
+            return header.splitlines()[0].removeprefix("version: "), body
+
+        version, body = read()
+        self.assertEqual(body, old)
+        progress = (old + "\n## v2 · In progress\n- **Assignment** Finish local publishing.\n"
+                    "- **C1** A saved tour opens.\n- **C2** Preview stays private.\n"
+                    "- **Open** Separate accounts remain unverified.\n")
+        self.cli("save", "--expect", version, content=progress)
+        self.cli("save", "--expect", version, content=old + "Done", fail="note changed")
+        current, body = read()
+        self.assertEqual(body, progress)
+        self.assertNotEqual(current, version)
+        updated = body + "- **Evidence** C2 passed.\n- **Next** Check reopening.\n"
+        self.cli("save", "--expect", current, content=updated)
+        self.assertEqual(read()[1], updated)
+        self.assertEqual(self.rules.read_bytes(), before)
+        self.assertNotIn("feature.md", self.git("status", "--short", "-uall"))
+        if os.name == "posix":
+            self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+
     def test_local_features_do_not_emit_events_after_opt_in(self):
         def metrics(action):
             return subprocess.check_output([sys.executable, "-IB", ROOT, "telemetry", action],

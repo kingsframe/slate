@@ -24,3 +24,11 @@ In v0.3.1 the [feedback walkthrough](BUILD_PLAN.md#from-feedback-to-a-first-try)
 The user chooses the stopping point. In disposable Codex trials, an investigation reproduced linked defects and returned one plan without edits. A direct build continued from a progress plan to a tested result with no procedural reply. A merge review requirement stayed at merge. A verification-only resume initially added a new test file. The revised workflow uses temporary probes for outstanding checks unless a failure requires repair.
 
 The CLI validates optional tracking. Format 1 binds the version into the plan ID, permits an optional contact and keeps measurement fields together. Frozen v0.3.1 examples protect historical identities, approvals, revocations and receipts. Mocked GitHub checks cover release recovery and retry conflicts. The [live handoff test](BUILD_PLAN.md#live-handoff-test) and human usability remain separate checks.
+
+## v0.5.0
+
+A demo can be the entire assignment or one milestone in a larger build. In the [museum comparison](BUILD_PLAN.md#demo-or-working-experience), both versions finished the local flow and kept drafts hidden. In both full builds v0.4.0 waited until the end to announce readiness. In both v0.5.0 runs the assistant verified a first view, announced it and continued through publication and reopening without a reply.
+
+An early version repeated preview commands after a progress question. The revised workflow keeps the early notice short and gives runnable instructions once. A background fix ended with seven passing tests and no rerun request. These were scripted Codex sessions with local test roles. They leave live access and human usability unverified.
+
+The optional feature note now distinguishes the current assignment from the broader goal. Earlier Markdown still works. A fresh session can use surviving evidence to finish an interrupted build, and a stale save requires reconciliation.

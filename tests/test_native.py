@@ -90,6 +90,30 @@ class NativeInstall(unittest.TestCase):
         self.assertIn("ignored: yes", note)
         self.assertFalse((self.root / ".slate/feature.md").exists())
 
+    def test_standalone_workflows_and_note_survive_repeat_install(self):
+        self.apply()
+        for harness, expected in SKILLS.items():
+            for name in expected:
+                with self.subTest(harness=harness, skill=name):
+                    src = SOURCE / ".agents/skills" / name
+                    dst = self.root / harness / "skills" / name
+                    workflow = (src / "SKILL.md").read_text()
+                    self.assertEqual((dst / "SKILL.md").read_text(),
+                                     workflow.replace("python3 -m slate", "python3 .slate-tools"))
+                    if harness == ".agents":
+                        ui = "agents/openai.yaml"
+                        self.assertEqual((dst / ui).read_bytes(), (src / ui).read_bytes())
+        # A copied project has no router or source installation to rely on.
+        self.assertFalse((self.root / "skills/slate").exists())
+        env = {"PATH": os.environ["PATH"], "HOME": str(self.root.parent)}
+        cli = [sys.executable, "-IB", ".slate-tools", "note"]
+        text = "# Tours\n## v1 · In progress\n- **Next** Verify a fresh read.\n"
+        saved = subprocess.check_output([*cli, "save", "--expect", "missing"],
+                                        input=text, cwd=self.root, env=env, text=True)
+        self.assertEqual(self.apply(), 0)
+        current = subprocess.check_output([*cli, "read"], cwd=self.root, env=env, text=True)
+        self.assertEqual(current, saved + "ignored: yes\n\n" + text)
+
     def test_conflict_caught_before_any_write(self):
         p = self.root / ".claude/skills/slate-work/SKILL.md"
         p.parent.mkdir(parents=True)

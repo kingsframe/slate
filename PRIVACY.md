@@ -2,11 +2,13 @@
 
 ## Local feature note
 
-Codex can save one plaintext file, `.slate/feature.md`, in your Git checkout. It contains your goal, decisions, checks, results and feedback. The helper checks Git ignores the file before saving and refuses tracked files. With permission it appends `/.slate/feature.md` to Git’s local `info/exclude`. That rule applies to linked worktrees. Each checkout has its own note.
+Codex can save one plaintext file, `.slate/feature.md`, in your Git checkout. It separates the broader goal from the current assignment and stopping point. Revisions retain confirmed decisions, open choices, check IDs, evidence by milestone, feedback and the next authorized step. One outcome is active. Earlier features can remain below it. Older notes work without migration.
+
+The helper refuses tracked files and requires Git to ignore the note before saving it. Only with separate permission can it append `/.slate/feature.md` to Git’s local `info/exclude`. That rule applies to linked worktrees. Each checkout has its own note. The helper writes replacements with private file permissions and rejects a stale version. Slate rereads and reconciles intervening changes before saving.
 
 An ignore rule keeps the file out of ordinary Git adds. It does not encrypt it or prevent a forced add, backups or access by other local tools. Codex reads the note into model context on resume. Keep secrets and raw data out. Delete the file to forget the saved plan in that checkout. Uninstalling Slate or resetting telemetry leaves it in place.
 
-Local note commands send no Slate telemetry, even with metrics enabled. Without permission for a needed exclude or when storage is unsafe, work continues in chat. A stale save requires another read and reconciliation. A saved decision cannot authorize new work.
+Local note commands send no Slate telemetry, even with metrics enabled. If you decline storage or the note is unsafe or unavailable, work continues in chat. A fresh session may need the assignment again. A status request leaves the note alone. On explicit continuation, Slate checks the current state against surviving evidence. A milestone marked ready to try can still have unfinished work. A saved decision cannot authorize new work. Slate starts no background worker and sends no automatic cross-session messages.
 
 ## Issue plans and reporting
 
