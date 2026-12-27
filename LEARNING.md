@@ -5,7 +5,7 @@ The supplied build plan inspired this independent implementation. We used no ori
 | Decision | Evidence from tests |
 | --- | --- |
 | Keep the goal separate from the agent draft | A model response that includes a new target fails validation. |
-| Bind approval to the owner, issue and plan revision | A question, a different author, a changed plan and a revocation all fail the gate. |
+| Verify historical approval against the owner, issue and plan revision | A question, a different author, a changed plan and a revocation all fail the gate. |
 | Keep delivery and impact separate | A merged PR can coexist with an early sample, a missed target or an inconclusive result. |
 | Save recovery data in GitHub | In a simulated repo, deleting local release state and restoring it from the receipt preserves the record. Repeating the post creates one result. |
 
@@ -19,4 +19,8 @@ In v0.3.0 the Codex feature workflow checks whether a shared example is availabl
 
 In v0.3.1 the [feedback walkthrough](BUILD_PLAN.md#from-feedback-to-a-first-try) checks how Slate gets from a rejected design to a trial. In two scripted Codex trials, Slate grouped independent decisions and presented a plan for approval after one answer. Preserving the original check alongside a smaller milestone kept the intended outcome visible. The assistant can still repeat a question or put confirmation in the same command block as inspection. Run one step at a time and decide when the work is complete.
 
-A fresh session can recover a plan from GitHub and check the expected owner before editing code. A changed report or withdrawn approval blocks that handoff. The [live handoff test](BUILD_PLAN.md#live-handoff-test) remains unverified.
+## v0.4.0
+
+The user chooses the stopping point. In disposable Codex trials, an investigation reproduced linked defects and returned one plan without edits. A direct build continued from a progress plan to a tested result with no procedural reply. A merge review requirement stayed at merge. A verification-only resume initially added a new test file. The revised workflow uses temporary probes for outstanding checks unless a failure requires repair.
+
+The CLI validates optional tracking. Format 1 binds the version into the plan ID, permits an optional contact and keeps measurement fields together. Frozen v0.3.1 examples protect historical identities, approvals, revocations and receipts. Mocked GitHub checks cover release recovery and retry conflicts. The [live handoff test](BUILD_PLAN.md#live-handoff-test) and human usability remain separate checks.

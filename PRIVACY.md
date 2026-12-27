@@ -6,7 +6,11 @@ Codex can save one plaintext file, `.slate/feature.md`, in your Git checkout. It
 
 An ignore rule keeps the file out of ordinary Git adds. It does not encrypt it or prevent a forced add, backups or access by other local tools. Codex reads the note into model context on resume. Keep secrets and raw data out. Delete the file to forget the saved plan in that checkout. Uninstalling Slate or resetting telemetry leaves it in place.
 
-Local note commands send no Slate telemetry, even with metrics enabled.
+Local note commands send no Slate telemetry, even with metrics enabled. Without permission for a needed exclude or when storage is unsafe, work continues in chat. A stale save requires another read and reconciliation. A saved decision cannot authorize new work.
+
+## Issue plans and reporting
+
+Ordinary investigation and engineering do not require tracker writes or a stored plan. Explicit plan publication includes the original report, proposed change, checks and any supplied contact or complete measurement group. A requested receipt includes deployment evidence and any timer ID. Check the audience and omit secrets. A request to build from an existing issue alone permits no additional publication. The helper stores no conversation history.
 
 ## Usage metrics
 
@@ -38,8 +42,8 @@ Events carry time, Slate version, assistant, trigger (user, agent or unknown), a
 
 - `setup_completed` records telemetry setup. It cannot count installations that never opt in.
 - `problem_captured`, `triage_completed`, `implementation_started` and `decision_recorded` rely on the assistant following the workflow.
-- `plan_created`, `plan_approved`, `release_recorded` and `outcome_reviewed` reflect completed CLI checks. Approval is observed when checked. Review counts only after posting.
-- `workflow_failed` counts unsuccessful workflow commands, including blocked approvals, without error text.
+- `plan_created`, `release_recorded` and `outcome_reviewed` reflect completed CLI operations. Review counts only after posting. Only explicit verification of a historical owner approval can record `plan_approved`. Ordinary plan validation never emits it.
+- `workflow_failed` counts unsuccessful workflow commands, including blocked historical checks, without error text.
 - `feedback` accepts a fixed question and a yes/no answer. Use `python3 -m slate telemetry feedback --help` for options.
 
 Slate excludes prompts, code, issue contents, repository names, logins and business measurements from telemetry. GitHub actions and model requests have their own data flows.

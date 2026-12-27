@@ -14,8 +14,7 @@ from scripts.check_skills import EXPECTED
 from scripts.install import install, SOURCE
 from slate import github
 from slate.__main__ import main, parse
-from slate.core import make_plan, plan_body
-from tests.test_cycle import approval_comment, proposal
+from tests.test_cycle import LEGACY, approval_comment
 
 SKILLS = {".agents": EXPECTED["codex"], ".claude": EXPECTED["claude"]}
 
@@ -109,11 +108,13 @@ class NativeInstall(unittest.TestCase):
 
 class WorkGate(unittest.TestCase):
     def setUp(self):
-        draft = proposal()
-        self.plan = make_plan({**draft["project"], "report": "Issue title\n\nDescription"}, draft["draft"])
+        self.plan = json.loads((LEGACY / "plan.json").read_text())
         self.routes = {
-            "issues/42": {"title": "Issue title", "body": "Description", "state": "open"},
-            "issues/43": {"body": plan_body(self.plan)},
+            "issues/42": {"title": "Issue title", "body": "Description", "state": "open",
+                          "number": 42, "comments": 0},
+            "issues/42/comments": [],
+            "issues/43": {"body": (LEGACY / "plan.md").read_text(), "number": 43,
+                          "title": "[PLAN] #42 · Slate " + self.plan["id"], "state": "open", "comments": 1},
             "issues/43/comments": [approval_comment(self.plan)],
         }
         mock = patch.object(github, "gh", self.read)
@@ -156,6 +157,7 @@ class WorkGate(unittest.TestCase):
             self.check()
 
     def test_revoked(self):
+        self.routes["issues/43"]["comments"] += 1
         self.routes["issues/43/comments"].append({**approval_comment(self.plan), "body": "/slate revoke"})
         with self.assertRaisesRegex(ValueError, "BLOCKED"):
             self.check()

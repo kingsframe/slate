@@ -1,29 +1,31 @@
 # Slate
 
-Take a feature idea through a working first version and a revision in Codex. Slate helps you decide how it should behave, shows the checks and waits for your approval before editing code.
+Ask for an investigation to get an implementation plan. Ask for a fix to get the change, tests and a runnable trial. Slate follows the same workflow for individual developers and teams.
 
-## Try a local feature
+[Install Slate v0.4.0](PLUGINS.md#codex-cli) or [upgrade an existing installation](PLUGINS.md#switch-versions). You can also [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
 
-[Install Slate v0.3.1](PLUGINS.md#codex-cli) or [upgrade an existing installation](PLUGINS.md#switch-versions). Open a Git checkout with Python 3.11+.
+## Choose where to stop
 
-> `$slate:slate` I want chapter timestamps to follow a trim from the start of a video. Help me decide what to do with titles inside the cut. Plan before editing.
+| Example request | Expected result |
+| --- | --- |
+| “Preview this report. Month-end exports time out. Just add an index.” | Chat only. See the symptom, suggested fix, unknowns, metric and first check. |
+| “What happened on #42?” | Evidence and a recommendation, read-only. |
+| “Investigate #42 and #44 together. Leave code alone.” | Reproduction, a combined plan, checks for each supported claim and missing evidence. |
+| “Fix both, keep the current interface and show me how to try it.” | A progress plan followed by implementation, repair, verification and one trial. |
+| “Fix #42. Show me first and wait.” | A walkthrough. Say “build that” when ready. |
+| “Continue the fix and finish testing.” | Check the latest evidence and finish outstanding work. |
 
-1. Choose what to keep. For example, save cut titles for recovery. Slate groups independent decisions and skips choices you've already made.
-2. Review the proposed walkthrough and checks. Approve that version when ready. After the build, follow the launch steps, compare the visible result and tell Slate what happened.
-3. With a saved plan, start a fresh session in the same checkout and try `$slate:slate Drop those cut titles instead.` Check that the timing rules stayed the same and approve the revision when ready.
+Invoke the plugin with `$slate:slate` in Codex or `/slate` in Claude Code. For the [GitHub workflow](GITHUB.md), Slate can work directly from existing issues. Filing, publishing, posting results, pushing, merging and deploying each need a request. Project review requirements still apply at the step they govern.
 
-If the prototype misses the mark, describe what felt wrong. Slate can show the revised interaction before you approve it. When a demo uses simulated steps, check which parts of your goal still need a real trial.
+## Try a local feature in Codex
 
-Slate keeps decisions and evidence in [one Git-ignored note](PRIVACY.md#local-feature-note). If Git needs a local exclude, Slate asks first. Without a saved note, keep working in the same chat. This is a supervised workflow. You control approval, commits and release.
+> `$slate:slate` Build a chapter editor that shifts timestamps after a start trim. Keep a chapter at the cut at zero. Save earlier titles separately for recovery.
 
-## Work from a report
+Expect a short walkthrough before substantial design changes. Slate continues through testing. It asks when the answer changes the experience, risks data loss, affects who can see real material or substitutes a simulation for a live interaction. Independent work continues. Use “plan only” for a design discussion.
 
-Codex and Claude Code both support the [GitHub workflow](GITHUB.md). A preview stays in chat. Filing and tracking issues require an authenticated GitHub CLI.
+Tell Slate what worked, what differed or what is unclear. It can explain the current state, show a safe inspection step and carry unchanged checks into the next revision. A scripted test, a human trial and a measured outcome answer different questions.
 
-- **Codex** — `$slate:slate Month-end exports time out. Just add an index.`
-- **Claude Code** — `/slate Month-end exports time out. Just add an index.`
-
-Slate separates the symptom from the suggested fix, proposes a metric and names the first check. [Usage metrics](PRIVACY.md) default to off.
+An optional [Git-ignored note](PRIVACY.md#local-feature-note) supports resume in the same checkout. Changing Git's local excludes requires separate permission. Without safe storage Slate continues in chat. [Usage metrics](PRIVACY.md) default to off.
 
 ## Alternative project install
 
@@ -38,17 +40,17 @@ Add `--target codex` or `--target claude` for one assistant. The installer copie
 
 ## Commands
 
-With the plugin, use the single Slate entry. With a project install, prefix the skill name with `$` in Codex or `/` in Claude Code.
+With a project install, prefix the skill name with `$` in Codex or `/` in Claude Code.
 
 | Skill | Purpose |
 | --- | --- |
-| slate-feature | Plan, build or resume a local feature in Codex |
-| slate-new | Capture a report |
-| slate-triage | Test claims against evidence |
-| slate-plan | Draft a measurable change for approval |
-| slate-work | Check issue approval and implement one change |
-| slate-review | Compare a supplied measurement with the target |
-| slate-loop | Find the next action for one issue |
-| slate-list | Summarize outstanding work in a repo |
+| slate-feature | Plan, build, revise or resume locally in Codex |
+| slate-new | Preview, file or link a report |
+| slate-triage | Verify claims and plan supported fixes |
+| slate-plan | Design a change and optionally publish the plan |
+| slate-work | Investigate, fix, test and demonstrate linked issues |
+| slate-review | Record a deployment or evaluate a supplied measurement |
+| slate-loop | Check status or continue an assignment |
+| slate-list | Summarize outstanding work in a repository |
 
 [Verification guide](BUILD_PLAN.md) · [Learning log](LEARNING.md)

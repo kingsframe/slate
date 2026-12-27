@@ -1,0 +1,8 @@
+{
+  "user": {
+    "login": "alex"
+  },
+  "html_url": "https://example.org/approval",
+  "updated_at": "2026-09-20T00:00:00Z",
+  "body": "/slate approve 3ea4778b06e21823"
+}

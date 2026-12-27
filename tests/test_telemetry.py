@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from slate import github, telemetry
 from slate.__main__ import EXAMPLES, load, main, parse
-from tests.test_cycle import proposal
+from tests.test_cycle import LEGACY, proposal
 
 
 class Telemetry(unittest.TestCase):
@@ -118,13 +118,20 @@ class Telemetry(unittest.TestCase):
         self.assertNotIn("secret text", self.metrics("inspect"))
         self.conn.request.side_effect = TimeoutError("ignored")
         self.metrics("posthog", "--region", "us")
-        plan = proposal()
+        plan = load(LEGACY / "plan.json")
         with patch.object(github, "check_work", return_value=(plan, "example")):
             self.assertIn("approval", self.cli("check", "a/b#42", "--plan-issue", 43, "--owner", "alex"))
         self.assertEqual(self.events()[-1]["event"], "plan_approved")
         self.assertIn("failed 2", self.metrics("status"))
         with patch("slate.telemetry.location", side_effect=OSError("read only")):
             telemetry.record("plan_created", "a/b#42")
+
+    def test_current_validation_never_records_approval(self):
+        self.metrics("local")
+        with patch.object(github, "check_work", return_value=(proposal(), None)):
+            result = self.cli("check", "example/fund-admin#42", "--plan-issue", 43)
+        self.assertNotIn("approval", result)
+        self.assertEqual([e["event"] for e in self.events()], ["setup_completed"])
 
     def test_demo_and_previews_excluded_and_plan_retries_deduplicated(self):
         self.metrics("local")

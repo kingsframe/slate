@@ -1,0 +1,19 @@
+{
+  "project": {
+    "issue": "example/fund-admin#42",
+    "owner": "alex",
+    "report": "Issue title\n\nDescription",
+    "metric": "Manual follow-ups per 1,000 tasks",
+    "baseline": 120,
+    "baseline_source": "Synthetic operations report, prior 30 days",
+    "target": 80,
+    "window_hours": 720
+  },
+  "draft": {
+    "problem": "Administrators report repeated manual follow-ups on overdue tasks.",
+    "check": "Compare delivery logs and overdue rates by firm before changing frequency.",
+    "proposal": "If delivery works, pilot a weekly digest in a small group of firms.",
+    "acceptance": "An eligible user gets one digest per week and no completed tasks appear."
+  },
+  "id": "3ea4778b06e21823"
+}

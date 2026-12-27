@@ -17,4 +17,4 @@ Skip telemetry for previews. For an explicit filing request only, run `python3 -
 
 After verified filing or explicit linking, run `python3 -m slate telemetry record problem_captured 'OWNER/REPO#42'` with the actual issue. Append `--started START` if timed. This optional counter does nothing by default. Ignore failures.
 
-Hand off the issue URL to `slate-triage`. Never claim to have filed a preview.
+Return the verified URL. If also asked to investigate, continue with the sibling `slate-triage/SKILL.md`. For a requested fix continue directly with `slate-work/SKILL.md`. Filing alone grants no coding authority. Never claim to have filed a preview.

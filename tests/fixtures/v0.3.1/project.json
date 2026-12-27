@@ -1,0 +1,10 @@
+{
+  "issue": "example/fund-admin#42",
+  "owner": "alex",
+  "report": "Administrators chase late tasks every month. Just send daily emails.",
+  "metric": "Manual follow-ups per 1,000 tasks",
+  "baseline": 120,
+  "baseline_source": "Synthetic operations report, prior 30 days",
+  "target": 80,
+  "window_hours": 720
+}

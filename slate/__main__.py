@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import github, note, telemetry
-from .core import (approved, due_at, evaluate, make_plan, plan_body, result_body,
+from .core import (MEASUREMENTS, due_at, evaluate, make_plan, plan_body, result_body,
                    timestamp, validate, verify)
 
 PACKAGE = Path(__file__).resolve().parent
@@ -38,13 +38,10 @@ def demo():
     plan = make_plan(load(EXAMPLES / "project.json"), load(EXAMPLES / "draft.json"))
     print("OFFLINE DEMO · synthetic issue, scripted proposal, no network\n")
     print(plan_body(plan).split("<details>")[0].rstrip())
-    print("\nBLOCKED — waiting for the plan owner")
-    comment = {"user": {"login": "alex"}, "body": "/slate approve " + plan["id"],
-               "html_url": "https://example.org/approval"}
     released = {"at": "2026-10-01T00:00:00Z", "pr": 45, "evidence": "demo v1",
-                "approval": approved(plan, [comment])}
+                "plan_issue": 43}
     outcome = evaluate(plan, released["at"], load(EXAMPLES / "sample.json"))
-    print("\nSimulating approval, delivery and 30 days of observation.\n")
+    print("\nSimulating delivery and 30 days of observation.\n")
     print(result_body(plan, released, outcome))
 
 
@@ -67,12 +64,13 @@ def parse():
     p.add_argument("--out", type=Path, default=Path(".slate/plan.json"))
     p = subs.add_parser("publish", help="create or reuse a GitHub plan issue")
     p.add_argument("plan")
-    p = subs.add_parser("check", help="verify plan approval before editing code")
+    p = subs.add_parser("check", help="validate the report and published plan revision")
     p.add_argument("issue", help="original OWNER/REPO#NUMBER")
     p.add_argument("--plan-issue", required=True, type=int)
-    p.add_argument("--owner", required=True, help="expected reviewer login")
-    p.add_argument("--out", type=Path, help="optional local copy of the approved plan")
-    p = subs.add_parser("release", help="check approval and PR, then record a deployment")
+    p.add_argument("--owner", help="expected contact, required for historical approval checks")
+    p.add_argument("--plan-id", help="require this exact revision ID")
+    p.add_argument("--out", type=Path, help="optional local copy of the verified plan")
+    p = subs.add_parser("release", help="check plan and merged PR, then record a deployment")
     p.add_argument("plan")
     p.add_argument("--plan-issue", type=int, required=True)
     p.add_argument("--pr", type=int, required=True)
@@ -117,6 +115,11 @@ def workflow(args):
         project = load(args.project)
         if args.github:
             project = github.capture(project)
+        known = MEASUREMENTS.intersection(project)
+        if known and known != MEASUREMENTS:
+            print("Engineering plan only. Missing measurement fields:",
+                  ", ".join(sorted(MEASUREMENTS - known)), file=sys.stderr)
+            project = {k: v for k, v in project.items() if k not in MEASUREMENTS}
         validate(project)
         if args.centaur:
             from . import centaur
@@ -139,10 +142,15 @@ def workflow(args):
         telemetry.record("plan_created", plan["project"]["issue"], revision=plan["id"])
     elif args.op == "check":
         plan, url = github.check_work(args.issue, args.plan_issue, args.owner)
+        if args.plan_id is not None and plan["id"] != args.plan_id:
+            raise ValueError("unexpected plan revision")
         if args.out:
             save(args.out, plan)
-        print(json.dumps({"id": plan["id"], "approval": url, "draft": plan["draft"]}))
-        telemetry.record("plan_approved", args.issue, revision=plan["id"])
+        result = {"id": plan["id"], "draft": plan["draft"]}
+        if "format_version" not in plan and url:
+            result["approval"] = url
+            telemetry.record("plan_approved", args.issue, revision=plan["id"])
+        print(json.dumps(result))
     elif args.op == "restore":
         save(args.out, github.restore(args.issue, args.comment))
         print("Restored", args.out)
@@ -152,7 +160,7 @@ def workflow(args):
         record = github.release(plan, args.plan_issue, args.pr, args.at, args.evidence)
         params = {"op": "review", "plan": plan, "release": record}
         run = None
-        if args.centaur:
+        if args.centaur and "metric" in plan["project"]:
             from . import centaur
             run = centaur.start(params)
         state = {**params, "run": run}
@@ -160,7 +168,10 @@ def workflow(args):
         if args.record:
             print("Receipt:", github.record_release(state))
         telemetry.record("release_recorded", plan["project"]["issue"], revision=plan["id"])
-        print("Review due:", due_at(plan, args.at).isoformat())
+        if "metric" in plan["project"]:
+            print("Review due:", due_at(plan, args.at).isoformat())
+        else:
+            print("Release recorded without measurement or review timer.")
         print("Plan ID:", plan["id"])
         if run:
             print("Centaur run:", run)
@@ -171,6 +182,8 @@ def workflow(args):
         result = evaluate(plan, record["at"], sample)
         if timestamp(sample["observed_at"]) > datetime.now(timezone.utc):
             raise ValueError("observation cannot be in the future")
+        if not args.post or state["run"]:
+            github.verify_release(plan, record, state["run"])
         if state["run"]:
             if not HAS_CENTAUR:
                 raise ValueError("this record requires the optional Centaur integration")
@@ -178,10 +191,12 @@ def workflow(args):
             if centaur.observe(state["run"], sample) != result:
                 raise ValueError("Centaur result differs from local evaluation")
         body = result_body(plan, record, result)
-        print(body)
         if args.post:
-            print(github.post(plan, record, body))
+            url = github.post(plan, record, body, run=state["run"])
+            print(body, url, sep="\n")
             telemetry.record("outcome_reviewed", plan["project"]["issue"], revision=plan["id"])
+        else:
+            print(body)
 
 
 if __name__ == "__main__":
