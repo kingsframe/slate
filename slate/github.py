@@ -1,9 +1,10 @@
 """Use the operator's gh session for a single explicitly selected repository."""
 import json
+import re
 import subprocess
 from datetime import datetime, timezone
 
-from .core import approved, issue_ref, plan_body, snapshot, text, timestamp
+from .core import approved, issue_ref, plan_body, snapshot, text, timestamp, verify
 
 
 def gh(path, data=None, pages=False):
@@ -11,9 +12,16 @@ def gh(path, data=None, pages=False):
     if pages:
         # Older gh versions lack --slurp. These endpoints always use 100 per page.
         items = []
+        seen = set()
         page = 1
         while True:
             batch = gh(f"{path}&page={page}")
+            if not isinstance(batch, list) or len(batch) > 100:
+                raise ValueError("invalid GitHub page")
+            for item in batch:
+                if item["id"] in seen:
+                    raise ValueError("inconsistent pagination, retry the read")
+                seen.add(item["id"])
             items.extend(batch)
             if len(batch) < 100:
                 return items
@@ -27,130 +35,226 @@ def gh(path, data=None, pages=False):
     return json.loads(raw.stdout)
 
 
+def issue(repo, number, *, allow_closed=False):
+    path = f"repos/{repo}/issues/{number}"
+    item = gh(path)
+    if ("pull_request" in item or item.get("number") != number
+            or ("url" in item and item["url"].lower() != f"https://api.github.com/{path}".lower())):
+        raise ValueError("expected a matching issue in the requested repository")
+    if item["state"] != "open" and not (allow_closed and item["state"] == "closed"):
+        raise ValueError("expected an open issue")
+    return item
+
+
+def comments(repo, item):
+    rows = gh(f"repos/{repo}/issues/{item['number']}/comments?per_page=100", pages=True)
+    if not isinstance(rows, list) or len(rows) != item.get("comments"):
+        raise ValueError("incomplete or changing comment history, retry the read")
+    return rows
+
+
+def check_stops(rows):
+    # Free-form objections still require the assistant's review of both threads.
+    for row in rows:
+        if re.match(r"/slate\s+(stop|revoke|hold|reject|pause)\b", row["body"].strip(), re.I):
+            raise ValueError("BLOCKED — review the stop or objection before proceeding")
+
+
+def report(item):
+    return item["title"] + "\n\n" + (item["body"] or "")
+
+
 def capture(project):
     repo, n = issue_ref(project["issue"])
-    item = gh(f"repos/{repo}/issues/{n}")
-    if "pull_request" in item or item["state"] != "open":
-        raise ValueError("expected an open issue")
-    return {**project, "report": item["title"] + "\n\n" + (item["body"] or "")}
+    return {**project, "report": report(issue(repo, n))}
 
 
 def same(a, b):
     return a.replace("\r\n", "\n").rstrip() == b.replace("\r\n", "\n").rstrip()
 
 
+def title_for(n, plan):
+    return f"[PLAN] #{n} · Slate {plan['id']}"
+
+
+def check_report(plan, *, allow_closed=False):
+    project = plan["project"]
+    repo, n = issue_ref(project["issue"])
+    item = issue(repo, n, allow_closed=allow_closed)
+    if report(item) != project["report"]:
+        raise ValueError("original report changed, first review the new evidence")
+    rows = comments(repo, item)
+    check_stops(rows)
+    return rows
+
+
 def publish(plan):
     body = plan_body(plan)
     repo, n = issue_ref(plan["project"]["issue"])
-    title = f"[PLAN] #{n} · Slate {plan['id']}"
+    check_report(plan)
+    title = title_for(n, plan)
     endpoint = f"repos/{repo}/issues"
     login = gh("user")["login"]
+    matches = []
     for item in gh(f"{endpoint}?state=all&creator={login}&per_page=100", pages=True):
-        if "pull_request" not in item and item["title"] == title:
-            if not same(item["body"] or "", body):
+        if "pull_request" in item:
+            continue
+        if item["title"] == title or (item["body"] or "").startswith(body.splitlines()[0]):
+            if item["title"] != title or not same(item["body"] or "", body):
                 raise ValueError("existing plan edited, inspect it before continuing")
-            return item["html_url"]
-    if capture(plan["project"]) != plan["project"]:
-        raise ValueError("report changed, regenerate the plan")
-    return gh(endpoint, {"title": title, "body": body})["html_url"]
-
-
-def approval(plan, number):
-    repo, parent = issue_ref(plan["project"]["issue"])
-    if number <= 0 or number == parent:
-        raise ValueError("specify a separate plan issue")
-    endpoint = f"repos/{repo}/issues/{number}"
-    item = gh(endpoint)
-    if "pull_request" in item or not same(item["body"] or "", plan_body(plan)):
-        raise ValueError("wrong or modified plan issue")
-    comments = gh(endpoint + "/comments?per_page=100", pages=True)
-    url = approved(plan, comments)
-    if not url:
-        raise ValueError(f"BLOCKED — owner approval required on #{number}")
-    return next(c for c in comments if c["html_url"] == url)
-
-
-def release(plan, number, pr, at, evidence):
-    repo, _ = issue_ref(plan["project"]["issue"])
-    comment = approval(plan, number)
-    if type(pr) is not int or pr < 1:
-        raise ValueError("invalid PR number")
-    change = gh(f"repos/{repo}/pulls/{pr}")
-    if not change.get("merged_at"):
-        raise ValueError("PR is not merged")
-    if not (timestamp(comment["updated_at"]) <= timestamp(change["merged_at"])
-            <= timestamp(at) <= datetime.now(timezone.utc)):
-        raise ValueError("expected approval, merge, then release, all in the past")
-    return {"approval": comment["html_url"], "pr": pr, "at": at,
-            "evidence": text(evidence, "release evidence"), "plan_issue": number}
-
-
-def post(plan, record, body):
-    repo, n = issue_ref(plan["project"]["issue"])
-    if approval(plan, record["plan_issue"])["html_url"] != record["approval"]:
-        raise ValueError("approval changed")
-    endpoint = f"repos/{repo}/issues/{n}/comments"
-    login = gh("user")["login"]
-    for item in gh(endpoint + "?per_page=100", pages=True):
-        content = item["body"] or ""
-        if item["user"]["login"] == login and content.startswith(body.splitlines()[0]):
-            if not same(content, body):
-                raise ValueError("a different result already exists, inspect it")
-            return item["html_url"]
-    return gh(endpoint, {"body": body})["html_url"]
-
-
-def record_release(state):
-    """Write an opt-in recovery point on the parent, under the operator's login."""
-    plan = state["plan"]
-    entry = {"plan_issue": state["release"]["plan_issue"], "release": state["release"],
-             "run": state["run"], "plan_id": plan["id"]}
-    body = f"<!-- slate-release:{plan['id']} -->\n\n## Deployment receipt\n" + snapshot(entry)
-    return post(plan, state["release"], body)
+            matches.append(item)
+    if len(matches) > 1:
+        raise ValueError("multiple plan issues, inspect them before continuing")
+    if matches:
+        item = matches[0]
+        if item["state"] != "open":
+            raise ValueError("existing plan issue is closed")
+        check_stops(comments(repo, item))
+        return item["html_url"]
+    created = gh(endpoint, {"title": title, "body": body})
+    if created["title"] != title or not same(created["body"], body):
+        raise ValueError("GitHub returned a different plan, inspect it before retrying")
+    return created["html_url"]
 
 
 def read_snapshot(body):
     return json.loads(body.replace("\r\n", "\n").rsplit("\n```json\n", 1)[-1].split("\n```")[0])
 
 
+def published(ref, number, *, reporting=False):
+    repo, parent = issue_ref(ref)
+    if type(number) is not int or number < 1 or number == parent:
+        raise ValueError("expected a separate plan issue")
+    item = issue(repo, number, allow_closed=reporting)
+    body = item["body"] or ""
+    if not body.startswith("<!-- slate-plan:"):
+        raise ValueError("expected a Slate plan")
+    plan = read_snapshot(body)
+    if not same(plan_body(plan), body):
+        raise ValueError("modified plan issue")
+    if plan["project"]["issue"] != ref:
+        raise ValueError("plan does not match the requested project")
+    if item["title"] != title_for(parent, plan):
+        raise ValueError("modified plan issue title")
+    return plan, item
+
+
+def validate_threads(plan, item, *, reporting=False):
+    """Re-read both threads. Only a legacy record can carry an approval."""
+    repo, _ = issue_ref(plan["project"]["issue"])
+    parent_rows = check_report(plan, allow_closed=reporting)
+    rows = comments(repo, item)
+    if "format_version" in plan:
+        check_stops(rows)
+        return None, parent_rows
+    url = approved(plan, rows)
+    if not url:
+        raise ValueError(f"BLOCKED — owner approval required on #{item['number']}")
+    return next(c for c in rows if c["html_url"] == url), parent_rows
+
+
+def check_work(ref, number, expected_owner=None):
+    """Validate a published revision. This grants no coding authority."""
+    plan, item = published(ref, number)
+    owner = plan["project"].get("owner")
+    if "format_version" not in plan and not expected_owner:
+        raise ValueError("historical approval requires the expected owner")
+    if expected_owner is not None and (not owner or owner.lower() != expected_owner.lower()):
+        raise ValueError("plan does not match the requested owner")
+    comment, _ = validate_threads(plan, item)
+    return plan, comment["html_url"] if comment else None
+
+
+def _release(plan, number, pr, at, evidence):
+    verify(plan)
+    ref = plan["project"]["issue"]
+    repo, _ = issue_ref(ref)
+    remote, item = published(ref, number, reporting=True)
+    if remote != plan:
+        raise ValueError("published plan revision changed")
+    comment, rows = validate_threads(plan, item, reporting=True)
+    if type(pr) is not int or pr < 1:
+        raise ValueError("invalid PR number")
+    change = gh(f"repos/{repo}/pulls/{pr}")
+    if change["number"] != pr or change["base"]["repo"]["full_name"].lower() != repo.lower():
+        raise ValueError("PR does not match the requested repository and number")
+    if not change.get("merged_at"):
+        raise ValueError("PR is not merged")
+    start = comment["updated_at"] if comment else item["created_at"]
+    if not (timestamp(start) <= timestamp(change["merged_at"]) <= timestamp(at)
+            <= datetime.now(timezone.utc)):
+        raise ValueError("expected verified plan, merge, then release, all in the past")
+    record = {"pr": pr, "at": at, "evidence": text(evidence, "release evidence"),
+              "plan_issue": number}
+    if comment:
+        record = {"approval": comment["html_url"], **record}
+    return record, rows
+
+
+def release(plan, number, pr, at, evidence):
+    return _release(plan, number, pr, at, evidence)[0]
+
+
+def existing_comment(rows, login, body):
+    marker = body.splitlines()[0]
+    matches = [r for r in rows if r["user"]["login"].lower() == login.lower()
+               and (r["body"] or "").startswith(marker)]
+    if len(matches) > 1 or (matches and not same(matches[0]["body"], body)):
+        raise ValueError("a conflicting or duplicate record exists, inspect it")
+    return matches[0] if matches else None
+
+
+def verify_release(plan, record, run=None):
+    current, rows = _release(plan, record["plan_issue"], record["pr"], record["at"], record["evidence"])
+    if current != record:
+        raise ValueError("release no longer matches GitHub")
+    login = gh("user")["login"]
+    # A receipt is optional. If present, it also pins the supplied deployment
+    # evidence and timer, which the merged PR cannot independently establish.
+    receipt = existing_comment(rows, login, receipt_body(plan, record, run))
+    return login, rows, receipt
+
+
+def post(plan, record, body, *, run=None):
+    login, rows, _ = verify_release(plan, record, run)
+    repo, n = issue_ref(plan["project"]["issue"])
+    existing = existing_comment(rows, login, body)
+    if existing:
+        return existing["html_url"]
+    result = gh(f"repos/{repo}/issues/{n}/comments", {"body": body})
+    if not same(result["body"], body) or result["user"]["login"].lower() != login.lower():
+        raise ValueError("unexpected GitHub comment, inspect it before retrying")
+    return result["html_url"]
+
+
+def receipt_body(plan, record, run):
+    entry = {"plan_issue": record["plan_issue"], "release": record,
+             "run": run, "plan_id": plan["id"]}
+    return f"<!-- slate-release:{plan['id']} -->\n\n## Deployment receipt\n" + snapshot(entry)
+
+
+def record_release(state):
+    """Write an opt-in recovery point on the parent, under the operator's login."""
+    plan, record = state["plan"], state["release"]
+    return post(plan, record, receipt_body(plan, record, state["run"]), run=state["run"])
+
+
 def restore(ref, comment_id):
     repo, n = issue_ref(ref)
+    if type(comment_id) is not int or comment_id < 1:
+        raise ValueError("invalid receipt ID")
     item = gh(f"repos/{repo}/issues/comments/{comment_id}")
-    if (item["user"]["login"] != gh("user")["login"] or
-            not item["issue_url"].endswith(f"/issues/{n}")):
+    if (item["user"]["login"].lower() != gh("user")["login"].lower()
+            or item["issue_url"].lower() != f"https://api.github.com/repos/{repo}/issues/{n}".lower()
+            or item["id"] != comment_id):
         raise ValueError("receipt must be yours and on the given issue")
     receipt = read_snapshot(item["body"])
-    number = receipt["plan_issue"]
-    if type(number) is not int or number < 1:
-        raise ValueError("invalid plan number")
-    body = gh(f"repos/{repo}/issues/{number}")["body"]
-    plan = read_snapshot(body)
-    if (plan["id"] != receipt["plan_id"] or plan["project"]["issue"] != ref
-            or not same(body, plan_body(plan))):
+    plan, _ = published(ref, receipt["plan_issue"], reporting=True)
+    record, run = receipt["release"], receipt["run"]
+    if (receipt["plan_issue"] != record["plan_issue"]
+            or not same(item["body"], receipt_body(plan, record, run))):
         raise ValueError("receipt and plan disagree")
-    r = receipt["release"]
-    if release(plan, number, r["pr"], r["at"], r["evidence"]) != r:
-        raise ValueError("release no longer matches GitHub")
-    return {"op": "review", "plan": plan, "release": r, "run": receipt["run"]}
-
-
-def check_work(ref, number, expected_owner):
-    """Recover a plan from GitHub and verify its independent trust inputs."""
-    repo, parent = issue_ref(ref)
-    if number < 1 or number == parent:
-        raise ValueError("expected a separate plan issue")
-    item = gh(f"repos/{repo}/issues/{number}")
-    if "pull_request" in item:
-        raise ValueError("expected a plan issue, not a PR")
-    if not (item["body"] or "").startswith("<!-- slate-plan:"):
-        raise ValueError("expected a Slate plan")
-    plan = read_snapshot(item["body"] or "")
-    if not isinstance(plan, dict) or not same(plan_body(plan), item["body"]):
-        raise ValueError("modified plan issue")
-    project = plan["project"]
-    if project["issue"] != ref or project["owner"].lower() != expected_owner.lower():
-        raise ValueError("plan does not match the requested project and owner")
-    if capture(project) != project:
-        raise ValueError("original report changed, first review the new evidence")
-    comment = approval(plan, number)
-    return plan, comment["html_url"]
+    _, _, match = verify_release(plan, record, run)
+    if not match or match["id"] != comment_id:
+        raise ValueError("missing or conflicting deployment receipt")
+    return {"op": "review", "plan": plan, "release": record, "run": run}

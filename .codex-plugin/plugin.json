@@ -1,13 +1,14 @@
 {
   "name": "slate",
-  "version": "0.3.1",
-  "description": "Plan and resume local features, or investigate customer reports and check results after release.",
+  "version": "0.4.0",
+  "description": "Build local features, investigate issues or fix them together and test the result.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Slate",
-    "shortDescription": "Plan local features and investigate customer reports",
+    "shortDescription": "Plan or build tested changes from ideas and reports",
     "defaultPrompt": [
-      "Help me plan a local feature before editing.",
+      "Fix these issues together, test the result and show me how to try it.",
+      "Plan a local feature before editing.",
       "Preview a report about month-end exports timing out."
     ]
   }
