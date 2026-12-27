@@ -1,4 +1,4 @@
 interface:
   display_name: "Slate Feature"
-  short_description: "Plan, build, test or resume local changes"
-  default_prompt: "Use $slate-feature to build this local feature and show me how to try it."
+  short_description: "Build, try or resume a local feature"
+  default_prompt: "Use $slate-feature to build the first usable version in the brief. Tell me when I can try something."

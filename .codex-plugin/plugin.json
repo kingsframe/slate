@@ -1,14 +1,14 @@
 {
   "name": "slate",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Build local features, investigate issues or fix them together and test the result.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Slate",
     "shortDescription": "Plan or build tested changes from ideas and reports",
     "defaultPrompt": [
-      "Fix these issues together, test the result and show me how to try it.",
-      "Plan a local feature before editing.",
+      "Fix these issues together and verify the full result.",
+      "Build the local experience in the brief. Let me know when I can try it.",
       "Preview a report about month-end exports timing out."
     ]
   }

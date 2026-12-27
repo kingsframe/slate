@@ -1,4 +1,4 @@
 interface:
   display_name: "Slate Work"
-  short_description: "Fix linked issues and verify the result"
-  default_prompt: "Use $slate-work to fix these issues together, run tests and show me one trial."
+  short_description: "Fix related issues through verification"
+  default_prompt: "Use $slate-work to fix these issues together and verify the full result."

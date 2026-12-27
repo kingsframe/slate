@@ -1,4 +1,4 @@
 interface:
   display_name: "Slate Loop"
-  short_description: "Check status or continue assigned repairs"
-  default_prompt: "Use $slate-loop to report status without making changes."
+  short_description: "Check issue progress or resume assigned work"
+  default_prompt: "Use $slate-loop to show what works and recommend the next step without making changes."
