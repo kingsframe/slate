@@ -17,4 +17,6 @@ In v0.2.0 Codex discovers eight workflows. The [feature walkthrough](BUILD_PLAN.
 
 In v0.3.0 the Codex feature workflow checks whether a shared example is available, asks about potential data loss and carries open questions into revisions. The [planning walkthrough](BUILD_PLAN.md#planning-before-approval) covers these cases. Keep independent expectations in separate checks. A check that combines two behaviors can change IDs when only one behavior changes.
 
-A fresh session can now recover a plan from GitHub and check the expected owner before editing code. A changed report or withdrawn approval blocks that handoff. The [live handoff test](BUILD_PLAN.md#live-handoff-test) remains unverified.
+In v0.3.1 the [feedback walkthrough](BUILD_PLAN.md#from-feedback-to-a-first-try) checks how Slate gets from a rejected design to a trial. In two scripted Codex trials, Slate grouped independent decisions and presented a plan for approval after one answer. Preserving the original check alongside a smaller milestone kept the intended outcome visible. The assistant can still repeat a question or put confirmation in the same command block as inspection. Run one step at a time and decide when the work is complete.
+
+A fresh session can recover a plan from GitHub and check the expected owner before editing code. A changed report or withdrawn approval blocks that handoff. The [live handoff test](BUILD_PLAN.md#live-handoff-test) remains unverified.

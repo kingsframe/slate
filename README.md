@@ -4,13 +4,15 @@ Take a feature idea through a working first version and a revision in Codex. Sla
 
 ## Try a local feature
 
-[Install Slate v0.3.0](PLUGINS.md#codex-cli) or [upgrade from the Codex pilot](PLUGINS.md#switch-versions). Open a Git checkout with Python 3.11+.
+[Install Slate v0.3.1](PLUGINS.md#codex-cli) or [upgrade an existing installation](PLUGINS.md#switch-versions). Open a Git checkout with Python 3.11+.
 
 > `$slate:slate` I want chapter timestamps to follow a trim from the start of a video. Help me decide what to do with titles inside the cut. Plan before editing.
 
-1. Pick a behavior. For example, keep the cut titles for recovery. Check the proposed examples and approve the plan when ready.
-2. Run the demo Slate gives you. Ask how an edge case works or what still needs checking.
-3. Start a fresh session in the same checkout and try `$slate:slate Drop those cut titles instead.` Review what changes and approve the revision.
+1. Choose what to keep. For example, save cut titles for recovery. Slate groups independent decisions and skips choices you've already made.
+2. Review the proposed walkthrough and checks. Approve that version when ready. After the build, follow the launch steps, compare the visible result and tell Slate what happened.
+3. With a saved plan, start a fresh session in the same checkout and try `$slate:slate Drop those cut titles instead.` Check that the timing rules stayed the same and approve the revision when ready.
+
+If the prototype misses the mark, describe what felt wrong. Slate can show the revised interaction before you approve it. When a demo uses simulated steps, check which parts of your goal still need a real trial.
 
 Slate keeps decisions and evidence in [one Git-ignored note](PRIVACY.md#local-feature-note). If Git needs a local exclude, Slate asks first. Without a saved note, keep working in the same chat. This is a supervised workflow. You control approval, commits and release.
 
