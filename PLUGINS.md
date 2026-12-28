@@ -1,5 +1,9 @@
 # Install Slate once
 
+## ChatGPT web
+
+Use the [Slate Web setup guide](web/README.md) for the browser ZIP, the Project instructions and help with a missing `capabilities` field. No local tools are needed. The commands below cover native installations.
+
 ## Try the offline demo
 
 From the Slate source checkout run `python3 -B -m slate demo`. Expect plan `c65e92dc2f88c788`, simulated delivery and **Target missed**. This uses synthetic inputs without GitHub or model calls. For a disposable Codex marketplace check run `python3 -B scripts/check_skills.py --plugins --target codex`. For Claude Code use `--target claude`.

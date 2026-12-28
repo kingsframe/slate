@@ -7,7 +7,7 @@ Slate helps you turn a feature idea or bug report into a plan you can test. Desc
 | Where you work | What you can do | Install 0.6.0 |
 | --- | --- | --- |
 | Codex | Plan, build, test and revise a feature in your checkout | [Codex CLI](#install-in-codex) |
-| ChatGPT web | Plan a feature, draft a report or review an issue with a teammate | [Download Slate Web](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip) · [Setup guide](https://github.com/kingsframe/slate/blob/web-v0.6.0/web/README.md) |
+| ChatGPT web | Plan a feature, draft a report or review an issue with a teammate | [Download Slate Web](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip) · [Setup guide](web/README.md) |
 | Claude Code | Investigate GitHub issues, plan fixes and verify changes | [Claude Code setup](PLUGINS.md#claude-code) |
 
 ### Install in Codex
@@ -27,11 +27,13 @@ Already using Slate? See [upgrade instructions](PLUGINS.md#switch-versions). The
 
 ### Install in ChatGPT web
 
-In **Plugins → Add ZIP file**, choose the [Slate Web ZIP](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip). If your account lacks ZIP import, use the [Project instructions](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/Project-instructions.txt) and replace the repository on the first line. Each person connects their own GitHub account for live access. Available actions vary by chat and account.
+In **Plugins → Add ZIP file**, choose [slate-web-0.6.0.zip](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip). This package lists GitHub as a required app. Each person connects their own account. If an earlier ZIP failed with a missing `capabilities` field, download the corrected 0.6.0 file and retry.
+
+For planning without a GitHub connection, or if ZIP import is unavailable, [use the Project instructions](web/README.md#use-project-instructions). Live repository actions depend on the tools available to each account.
 
 > Slate Web, a canceled order still appears on the pickup screen until we refresh. Draft a bug report. Separate what we observed from possible causes and leave it in chat.
 
-Everyone in a shared Project can see drafts. Use a private chat for feedback you want to think through first. [Try one exchange with a teammate](https://github.com/kingsframe/slate/blob/web-v0.6.0/web/README.md#try-one-exchange).
+Everyone in a shared Project can see drafts. Use a private chat for feedback you want to think through first. [Try one exchange with a teammate](web/README.md#try-one-exchange).
 
 ## Choose where to stop
 
