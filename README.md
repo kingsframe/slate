@@ -2,7 +2,7 @@
 
 Describe the result you want and where Slate should stop. Ask for an investigation to get a plan. Ask for a fix to get the tested change. During a larger build, Slate can tell you when a first step works and continue without a reply.
 
-[Install Slate v0.5.1](PLUGINS.md#codex-cli), [upgrade an existing installation](PLUGINS.md#switch-versions) or [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
+[Install Slate v0.6.0](PLUGINS.md#codex-cli), [try a local checkout](PLUGINS.md#check-a-checkout) or [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
 
 ## Choose where to stop
 
@@ -19,6 +19,18 @@ Describe the result you want and where Slate should stop. Ask for an investigati
 Invoke the plugin with `$slate:slate` in Codex or `/slate` in Claude Code. For the [GitHub workflow](GITHUB.md), Slate can work directly from existing issues. Filing, publishing, posting results, pushing, merging and deploying each need a request. Project review requirements still apply at the step they govern.
 
 ## Try a local feature in Codex
+
+Start with what someone should be able to do. For example, try the [pottery class brief](tests/fixtures/pottery/BRIEF.md).
+
+> `$slate:slate` I want students to find their pots at pickup without exposing our class register. Help me decide what the shelf display should show. Summarize and wait.
+
+> `$slate:slate` Plan the pickup display for another session to implement.
+
+> `$slate:slate` Build and test a local pickup display. Tell me when I can try the first version.
+
+Slate checks what the project already offers and asks about choices that change the result. Answer in your own words. “Use the pickup code” settles the choice in all three cases. With a wait, Slate stops after summarizing. With a planning request, you get the walkthrough, reuse decision, first experiment and checks together in chat. With a build, Slate acts on the answer and continues through verification.
+
+### Demo or full build
 
 The same [museum prototype](tests/fixtures/tours/README.md) can support two different assignments.
 

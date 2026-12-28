@@ -1,6 +1,6 @@
 {
   "name": "slate",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Investigate related GitHub issues, fix and test them together or review a release.",
   "author": {
     "name": "kingsframe"

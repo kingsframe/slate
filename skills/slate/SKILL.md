@@ -1,7 +1,7 @@
 ---
 name: slate
 description: >-
-  Preview a report, investigate or fix GitHub issues, check progress, evaluate a session or review a deployment. In Codex, also plan, build and revise local features.
+  Preview reports, investigate or fix GitHub issues, check progress or review delivery. In Codex, explore a product idea, compare reuse options, plan, build and revise a local feature after a trial.
 ---
 
 # Follow the user's assignment
@@ -10,18 +10,19 @@ Use the latest direction in context. Separate the broader goal from the result a
 
 ## Stay within the requested role
 
-- For a preview or pasted report without an explicit action, stay in chat. Preserve the reporter's words, distinguish symptom from suggested fix, give the desired outcome, proposed metric and first check. Mark missing facts unknown and causes unverified. Stop without commands, file access, telemetry or setup questions.
+- For “preview only” or a pasted problem report without an assignment, stay in chat. Preserve the reporter's words, distinguish symptom from suggested fix, give the desired outcome, proposed metric and first check. Mark missing facts unknown and causes unverified. Stop without commands, file access, telemetry or setup questions.
+- A local idea, product question, direct local repair or reaction to a trial belongs to the feature workflow, even when it describes a problem. Before the user answers a product question, do only work common to every choice. A recommendation never settles it. After each answer, recover the request. Give the complete requested plan briefly in chat, advance the build or honor the specified stop. A future implementer implies no permission to write a handoff file.
 - When evaluating how Slate handled a session, compare the assignment, assistant decisions and actual evidence. Identify unsupported claims, the behavior to improve and the missing comparison. Keep findings in chat unless recording was requested and a destination is permitted. Leave the pilot, its conversations and other sessions alone. Never solicit a repair assignment or send advice.
 - A standalone status, bare link, explanation or review is read-only. For status give the verified result, largest gap and one concrete next assignment if useful. Stop without a question. “Build that” assigns just that recommendation. During an active build, answer a progress question briefly, then continue unless redirected.
-- Investigation includes a plan. For “show me first” or an explicit wait, walk through the change and stop before editing. A clear build includes the necessary milestones through repair and verification in this turn. No routine reply, tracking setup or owner comment is needed.
+- An issue investigation includes a plan. For a comparison, explanation or explicit wait, stop at the requested result. A build includes repair and verification. No routine reply, tracking setup or owner comment is needed.
 
 ## Choose by intended result
 
-Read the relevant `.agents/skills/<workflow>/SKILL.md` **inside this plugin**. The plugin root is two directories above this file's directory (`skills/slate/`). If missing, explain which workflow is unavailable. Keep follow-ups with the active task. For local features in Claude Code explain the Codex requirement and stop. Never file an issue as a fallback.
+Read the relevant `.agents/skills/<workflow>/SKILL.md` **inside this plugin** in its own command, separate from inspecting optional project files. The plugin root is two directories above this file's directory (`skills/slate/`). If unavailable, explain which workflow could not be loaded. Keep follow-ups with the active task. For local features in Claude Code explain the Codex requirement and stop. Never file an issue as a fallback.
 
 | Request | Workflow |
 | --- | --- |
-| Plan, build, try, check status, explain, resume or revise a local feature (Codex only) | slate-feature |
+| Explore a local idea, decide the experience, evaluate reuse, plan, build, try, check status, explain, resume or revise after feedback (Codex only) | slate-feature |
 | File or link a report | slate-new |
 | Investigate issues and plan fixes | slate-triage |
 | Design or explicitly publish an issue plan | slate-plan |

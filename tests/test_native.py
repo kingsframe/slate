@@ -114,6 +114,29 @@ class NativeInstall(unittest.TestCase):
         current = subprocess.check_output([*cli, "read"], cwd=self.root, env=env, text=True)
         self.assertEqual(current, saved + "ignored: yes\n\n" + text)
 
+    def test_project_note_revision_is_readable_by_plugin(self):
+        self.apply("codex")
+        env = {"PATH": os.environ["PATH"], "HOME": str(self.root.parent)}
+
+        def note(source, *args, body=None):
+            return subprocess.check_output([sys.executable, "-IB", source, "note", *args],
+                                           cwd=self.root, env=env, input=body, text=True,
+                                           stderr=subprocess.PIPE)
+
+        old = "# Tours\n## v1\n- **C1** Show the published title.\n"
+        saved = note(SOURCE, "save", "--expect", "missing", body=old)
+        version = saved.removeprefix("version: ").strip()
+        revised = old + (
+            "\n## v2 · in progress\n- **Assignment** Verify reopening and stop.\n"
+            "- **Decision** Only published titles reach the guide.\n"
+            "- **Evidence** C1 passed on first open.\n- **Next** Reopen as guide.\n"
+            "- **Suggestion** Evaluate search later.\n"
+        )
+        latest = note(".slate-tools", "save", "--expect", version, body=revised)
+        with self.assertRaises(subprocess.CalledProcessError):
+            note(SOURCE, "save", "--expect", version, body=old)
+        self.assertEqual(note(SOURCE, "read"), latest + "ignored: yes\n\n" + revised)
+
     def test_conflict_caught_before_any_write(self):
         p = self.root / ".claude/skills/slate-work/SKILL.md"
         p.parent.mkdir(parents=True)

@@ -2,13 +2,17 @@
 
 ## Local feature note
 
-Codex can save one plaintext file, `.slate/feature.md`, in your Git checkout. It separates the broader goal from the current assignment and stopping point. Revisions retain confirmed decisions, open choices, check IDs, evidence by milestone, feedback and the next authorized step. One outcome is active. Earlier features can remain below it. Older notes work without migration.
+Codex can save one plaintext file, `.slate/feature.md`, in your Git checkout. A plan requested in chat stays in chat, even if someone else will build it. Asking for a document permits that document alone.
+
+For permitted progress, describe who acts, where they start, who receives the action and what changes. Record the constraint behind a choice, check IDs, evidence, open questions and feedback. Keep the assignment, next authorized action and any explicit stop separate from recommendations. One outcome is active. Earlier revisions and features can remain below it. Older notes work without migration.
 
 The helper refuses tracked files and requires Git to ignore the note before saving it. Only with separate permission can it append `/.slate/feature.md` to Git’s local `info/exclude`. That rule applies to linked worktrees. Each checkout has its own note. The helper writes replacements with private file permissions and rejects a stale version. Slate rereads and reconciles intervening changes before saving.
 
 An ignore rule keeps the file out of ordinary Git adds. It does not encrypt it or prevent a forced add, backups or access by other local tools. Codex reads the note into model context on resume. Keep secrets and raw data out. Delete the file to forget the saved plan in that checkout. Uninstalling Slate or resetting telemetry leaves it in place.
 
 Local note commands send no Slate telemetry, even with metrics enabled. If you decline storage or the note is unsafe or unavailable, work continues in chat. A fresh session may need the assignment again. A status request leaves the note alone. On explicit continuation, Slate checks the current state against surviving evidence. A milestone marked ready to try can still have unfinished work. A saved decision cannot authorize new work. Slate starts no background worker and sends no automatic cross-session messages.
+
+When comparing components, Slate starts with local evidence. Public searches use generic terms. Keep private inputs, project code, notes and account details out of queries. An offline comparison stays local. A research request alone gives no permission to install a service, upload data or change an account.
 
 ## Issue plans and reporting
 
