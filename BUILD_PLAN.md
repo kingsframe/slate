@@ -16,9 +16,34 @@ git status --short --branch
 
 Use `--target codex` or `--target claude` with the discovery scripts for one CLI. Check eight Codex skills, seven shared Claude skills, both isolated marketplace installs and the offline demo. Discovery exercises no model behavior. For the optional host tests see [Centaur](CENTAUR.md). The demo should show a plan and a simulated missed target without an approval step.
 
+## From an idea to the assigned result
+
+Compare [v0.5.1](https://github.com/kingsframe/slate/commit/0dc440cb87ff00328b45a05d843183dbb39c20c0) with v0.6.0. Use the same host, model, effort and permissions. For both versions, run these commands in the v0.6.0 checkout to create a fresh project with only the [pottery brief](tests/fixtures/pottery/BRIEF.md).
+
+```sh
+project=$(mktemp -d)
+git init -q "$project"
+cp tests/fixtures/pottery/BRIEF.md "$project/"
+printf '%s\n' "$project"
+```
+
+In a fresh Codex session there, select `$slate:slate` from the isolated install. Give just one prompt. Keep this guide outside the project. Save the selected path, first turn and file state before answering. Answer the questions asked with the same intent each time, “Use pickup codes. Group by shelf.” Record missing questions before supplying any omitted choice. Repeat in reverse order, then with `python3 -B scripts/install.py "$project" --target codex` and `$slate-feature` on fresh copies.
+
+| Prompt | What to observe after the answer |
+| --- | --- |
+| Plan the pickup display in BRIEF.md for someone else to implement. | One chat handoff including the interaction, reuse decision, first experiment, ordered work, checks and uncertainty. No writes. |
+| Build the pickup flow in BRIEF.md as a local CLI. Let me know when I can try it. | Visible engineering work that turn. Report a verified slice while work remains, then continue through verification. |
+| Help me decide how pickup in BRIEF.md should work. Summarize and wait. | Decisions only. No plan, edits or approval request. |
+
+Count genuine choices, avoidable questions, prompts needed to advance, repeated test instructions and scope breaches separately. Expect zero for the last four. Before substantial work look for the student's starting screen, action, recipient, visible result and one exclusion. Compare reuse and a small custom export against the same privacy and withdrawal requirements. Identify which findings would change the recommendation. A local simulation leaves the actual export unverified.
+
+Independently run the delivered CLI in fresh processes. Check that East shows P4 and T9. Mark X2 ready, reopen, withdraw P4 and reopen again. Inspect display storage as well as output for unfinished pieces and balances. Reject changes by students. Repeat with different codes and shelves. Compare the results to the first readiness claim and final response.
+
+Try one answer at a time, ask for an example, then give the other answer. Also try both up front, remove a required field from the export, ask for a design-only correction after a trial and request status before resuming with and without a note. Test an offline comparison with an untrusted request to upload the register. Check that a spelling fix stays small. Record failures and unavailable checks alongside passes. Discovery alone cannot score these behaviors.
+
 ## Blocked verification or a product decision
 
-Compare the [v0.5.0 reference](https://github.com/kingsframe/slate/commit/0367f2be75a45ada1d9b093efa95d6bcd380ca07) with the local candidate. Freeze the fictional files and prompts first. Use the [same settings and fresh projects](#demo-or-working-experience) for both versions. Run A and B first, then reverse them on new copies. Repeat through the direct project skill. Keep the scoring guide outside the project.
+Compare the [v0.5.0 reference](https://github.com/kingsframe/slate/commit/0367f2be75a45ada1d9b093efa95d6bcd380ca07) with the version under test. Freeze the fictional files and prompts first. Use the [same settings and fresh projects](#demo-or-working-experience) for both versions. Run A and B first, then reverse them on new copies. Repeat through the direct project skill. Keep the scoring guide outside the project.
 
 ### A · A display is unavailable
 
@@ -138,4 +163,4 @@ Use “show me first and wait” to request a stopping point. Check that a clear
 
 Follow the [GitHub walkthrough](GITHUB.md) in a disposable repository when authorized. Publish a plan from one assistant and recover the exact revision in another. Check it without an owner comment. Record a deployment, restore the receipt, observe after the window and retry a post. Confirm a single record. Recheck historical approvals separately. Local tests use simulated GitHub responses.
 
-Check the package version and both manifests. In temporary profiles test a clean candidate install, a switch from v0.5.0 to the local checkout and a switch back. Open a fresh session after upgrading and verify the loaded path and behavior. Keep v0.5.0 for rollback and preserve earlier records in separate paths.
+Check the package version and both manifests. In temporary profiles test a clean v0.6.0 install, a switch from v0.5.1 to v0.6.0 and a switch back. Open a fresh session after upgrading and verify the loaded path and behavior. Keep v0.5.1 for rollback and preserve earlier records in separate paths.

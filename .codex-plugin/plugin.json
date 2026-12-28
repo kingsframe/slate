@@ -1,6 +1,6 @@
 {
   "name": "slate",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Build local features, investigate issues or fix them together and test the result.",
   "skills": "./skills/",
   "interface": {

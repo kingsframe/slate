@@ -32,6 +32,7 @@ class Plugins(unittest.TestCase):
 
     def test_router_reuses_every_workflow(self):
         router = (ROOT / "skills/slate/SKILL.md").read_text()
+        self.assertLess(len(router.splitlines()), 150)
         routes = [(line.split("|")[1], line.split("|")[2].strip()) for line in router.splitlines()
                   if line.startswith("|") and "slate-" in line]
         self.assertCountEqual([skill for _, skill in routes], EXPECTED["codex"])
@@ -39,6 +40,10 @@ class Plugins(unittest.TestCase):
                               EXPECTED["claude"])
         for _, skill in routes:
             self.assertTrue((ROOT / ".agents/skills" / skill / "SKILL.md").is_file())
+        shared = ROOT / ".claude/skills"
+        self.assertFalse((shared / "slate-feature").exists())
+        for name in EXPECTED["claude"]:
+            self.assertEqual((shared / name).resolve(), ROOT / ".agents/skills" / name)
 
     def test_runtime_uses_plugin_code_and_project_working_directory(self):
         with tempfile.TemporaryDirectory() as home:
