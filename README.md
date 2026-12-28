@@ -1,5 +1,7 @@
 # Slate
 
+**Trying Slate Web?** [Download the ChatGPT web prerelease and follow the setup guide](web/README.md). The instructions below cover the native plugins.
+
 Describe the result you want and where Slate should stop. Ask for an investigation to get a plan. Ask for a fix to get the tested change. During a larger build, Slate can tell you when a first step works and continue without a reply.
 
 [Install Slate v0.5.1](PLUGINS.md#codex-cli), [upgrade an existing installation](PLUGINS.md#switch-versions) or [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
