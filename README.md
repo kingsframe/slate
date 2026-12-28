@@ -1,5 +1,7 @@
 # Slate
 
+**Using ChatGPT in your browser?** [Download Slate Web 0.6.0 and set up a Project](web/README.md). The instructions below cover the native plugins.
+
 Describe the result you want and where Slate should stop. Ask for an investigation to get a plan. Ask for a fix to get the tested change. During a larger build, Slate can tell you when a first step works and continue without a reply.
 
 [Install Slate v0.6.0](PLUGINS.md#codex-cli), [try a local checkout](PLUGINS.md#check-a-checkout) or [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
