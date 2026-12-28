@@ -1,8 +1,37 @@
 # Slate
 
-Describe the result you want and where Slate should stop. Ask for an investigation to get a plan. Ask for a fix to get the tested change. During a larger build, Slate can tell you when a first step works and continue without a reply.
+Slate helps you turn a feature idea or bug report into a plan you can test. Describe what someone should be able to do and where Slate should stop. In Codex, you can also ask Slate to build the change and show what passed.
 
-[Install Slate v0.6.0](PLUGINS.md#codex-cli), [try a local checkout](PLUGINS.md#check-a-checkout) or [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
+## Get started
+
+| Where you work | What you can do | Install 0.6.0 |
+| --- | --- | --- |
+| Codex | Plan, build, test and revise a feature in your checkout | [Codex CLI](#install-in-codex) |
+| ChatGPT web | Plan a feature, draft a report or review an issue with a teammate | [Download Slate Web](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip) · [Setup guide](https://github.com/kingsframe/slate/blob/web-v0.6.0/web/README.md) |
+| Claude Code | Investigate GitHub issues, plan fixes and verify changes | [Claude Code setup](PLUGINS.md#claude-code) |
+
+### Install in Codex
+
+For a first install, add the Kingsframe marketplace and install Slate from the release tag.
+
+```sh
+codex plugin marketplace add kingsframe/slate --ref v0.6.0
+codex plugin add slate@kingsframe
+```
+
+Start a new Codex session in your project and try this prompt.
+
+> `$slate:slate` Plan a pickup display that shows only ready orders. Compare reusing our order feed with a small new view. Leave the files unchanged.
+
+Already using Slate? See [upgrade instructions](PLUGINS.md#switch-versions). The [offline demo](PLUGINS.md#try-the-offline-demo) uses Python 3.11+.
+
+### Install in ChatGPT web
+
+In **Plugins → Add ZIP file**, choose the [Slate Web ZIP](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip). If your account lacks ZIP import, use the [Project instructions](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/Project-instructions.txt) and replace the repository on the first line. Each person connects their own GitHub account for live access. Available actions vary by chat and account.
+
+> Slate Web, a canceled order still appears on the pickup screen until we refresh. Draft a bug report. Separate what we observed from possible causes and leave it in chat.
+
+Everyone in a shared Project can see drafts. Use a private chat for feedback you want to think through first. [Try one exchange with a teammate](https://github.com/kingsframe/slate/blob/web-v0.6.0/web/README.md#try-one-exchange).
 
 ## Choose where to stop
 
