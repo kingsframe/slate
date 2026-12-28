@@ -2,7 +2,7 @@
 
 Describe the result you want and where Slate should stop. Ask for an investigation to get a plan. Ask for a fix to get the tested change. During a larger build, Slate can tell you when a first step works and continue without a reply.
 
-[Install Slate v0.5.0](PLUGINS.md#codex-cli) or [upgrade an existing installation](PLUGINS.md#switch-versions). You can also [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
+[Install Slate v0.5.1](PLUGINS.md#codex-cli), [upgrade an existing installation](PLUGINS.md#switch-versions) or [try the offline demo](PLUGINS.md#try-the-offline-demo) with Python 3.11+.
 
 ## Choose where to stop
 
@@ -34,7 +34,11 @@ The first working view is a progress update. Slate continues through private pre
 
 > `$slate:slate` Build a chapter editor that shifts timestamps after a start trim. Keep a chapter at the cut at zero. Save earlier titles separately for recovery.
 
-Expect a short walkthrough before substantial design changes. Slate asks when the answer changes the experience, risks data loss, affects who can see real material or substitutes a rehearsal for a live interaction. Independent work continues. For example, local persistence can be tested even when sign-in is unavailable. Switching profiles can demonstrate navigation but leaves separate-user access unverified. Slate reuses your decisions and continues an assigned build without another approval.
+Expect a short walkthrough before substantial design changes. Slate reuses settled decisions and asks when an open choice affects the experience, access or risk of data loss. Independent work continues.
+
+If the kiosk display is unavailable, Slate keeps the requested flow, fixes what it can and reports exactly what ran. You might see “The guide command showed the new title after reopening. The kiosk window still needs a check on the venue computer.” A passing replay leaves the live check open.
+
+If separate sign-ins are unavailable until tomorrow and you need a demo today, Slate asks which matters more. A shared profile switch can show navigation while leaving access protection unverified. If you already chose separate sign-ins, Slate keeps them and tests storage independently.
 
 Ask “how do I try it?” for one walkthrough from a known starting point. Feedback is optional. If you're confused, Slate explains the state and gives a safe inspection step. A scripted test, a human trial and a measured outcome answer different questions.
 

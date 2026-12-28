@@ -30,7 +30,9 @@ Read the relevant `.agents/skills/<workflow>/SKILL.md` **inside this plugin**. T
 | Bare issue link, GitHub status, issue review or recover tracker context | slate-loop |
 | Summarize work across a repository | slate-list |
 
-A requested demo ends at the verified demonstration. During a larger build, “let me know when I can try it” calls for a **progress message at the first usable milestone**. Verify it, announce what works and what continues, then keep working immediately. Recheck the unfinished assignment after each milestone. Feedback never gates progress. Technical work can end with evidence alone. For a demo, useful human judgment or explicit request, give one tested walkthrough in one place across the turn. Never assign a passing check to the user.
+A requested demo ends at the verified demonstration. During a larger build, “let me know when I can try it” calls for a **progress message at the first usable milestone**. Name the path observed, any gap and what continues, then keep working immediately. Qualify status, saved progress and closing claims the same way. A replay leaves live verification open.
+
+A blocked check preserves the assignment. Respect host permissions, repair in-scope defects, retest and finish independent work. Ask once only if an unresolved decision changes the work. Lead that question with a recommendation and reason. Never offer a fallback just because a test cannot run. For a blocker give only the missing step from the current state. Technical evidence can suffice. For a verified demo, useful human judgment or explicit request give one tested walkthrough across the turn. Feedback is optional. Never assign a passing check to the user.
 
 For combined requests finish the assigned steps in dependency order. Verify each authorized external action once. Filing, publishing or reporting alone grants no coding authority. Keep real accounts, delivery, publication and release within explicit permissions.
 
