@@ -1,0 +1,24 @@
+{
+  "name": "slate-web",
+  "version": "0.6.0",
+  "description": "Plan a feature, file a report and follow decisions through GitHub issues and ordinary issue comments in ChatGPT.",
+  "author": { "name": "Kingsframe" },
+  "skills": "./skills/",
+  "apps": "./.app.json",
+  "interface": {
+    "displayName": "Slate Web",
+    "shortDescription": "Plan and discuss GitHub issues",
+    "longDescription": "Turn feedback into a testable plan. Catch up on a GitHub issue, trace a decision to a comment, or publish a specific report or reply when requested. GitHub actions depend on your connection and the tools available in this chat.",
+    "developerName": "Kingsframe",
+    "category": "Productivity",
+    "capabilities": ["Plan features", "Preview reports", "Review GitHub issues", "Draft replies"],
+    "defaultPrompt": [
+      "Walk me through my idea. Check what we can reuse and give me a plan someone else can implement.",
+      "Catch me up on this issue and its comments. Link the evidence and draft one reply.",
+      "Preview a Slate report from this feedback. Keep the draft in chat."
+    ],
+    "composerIcon": "./assets/slate.svg",
+    "logo": "./assets/slate.svg",
+    "brandColor": "#2357A3"
+  }
+}
