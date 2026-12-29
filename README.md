@@ -4,6 +4,10 @@ Slate helps you turn a feature idea or bug report into a plan you can test. Desc
 
 ## Get started
 
+**Planning in chat without a GitHub connection?** [Slate Feature Planner](planner/plugin/README.md) works from an idea, report or trial. Get the [OpenAI ZIP](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/slate-planner-openai-0.6.0.zip) or [Claude ZIP](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/slate-planner-claude-0.6.0.zip). Both are personal imports. The [MIT license](planner/plugin/LICENSE) covers the planner packages and documentation under `planner/` only. [Privacy](planner/plugin/PRIVACY.md) · [Support](planner/plugin/SUPPORT.md)
+
+For the original Slate integrations, choose your host.
+
 | Where you work | What you can do | Install 0.6.0 |
 | --- | --- | --- |
 | Codex | Plan, build, test and revise a feature in your checkout | [Codex CLI](#install-in-codex) |

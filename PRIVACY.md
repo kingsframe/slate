@@ -1,4 +1,16 @@
-# Local notes and optional usage metrics
+# Slate privacy
+
+## Slate Feature Planner
+
+The [planner privacy policy](planner/plugin/PRIVACY.md) covers both the OpenAI and Claude ZIPs. Planning uses the host conversation. These packages contain no telemetry, backend or private note store. [Get help](planner/plugin/SUPPORT.md).
+
+## Slate Web
+
+The separate [Slate Web personal plugin](web/README.md) declares GitHub as a required app. The assistant may retrieve issue content and comments and may send the text of requested posts using the connected account where the host permits. Project members may see drafts. GitHub readers may see posts and the account that made them. Removing the plugin leaves chat history and existing posts under the host and repository's retention controls. Slate Web has no bundled analytics, local note store or Kingsframe backend.
+
+## Native Slate
+
+The following sections describe the Python helper bundled with the native plugins and project installations.
 
 ## Local feature note
 
