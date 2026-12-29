@@ -1,0 +1,13 @@
+{
+  "shortDescription": "Plan features and test changes",
+  "longDescription": "Start with an idea, a bug report or feedback from a trial. Walk through what a user sees, compare reuse with a small alternative and get one plan a teammate can implement. Slate identifies the first experiment and numbers the acceptance checks. When a trial changes the design, Slate preserves the checks that still apply and explains what to test again. Planning works in chat without a repository. You can also ask for implementation in a coding environment or a draft issue for a teammate. Live actions depend on the tools and permissions available in your session. GitHub is optional and connects separately.",
+  "category": "Developer Tools",
+  "capabilities": ["Plan features", "Compare reuse options", "Preview bug reports", "Revise acceptance checks"],
+  "defaultPrompt": [
+    "Plan a pickup screen that only shows ready orders. Compare our existing order feed with a smaller view.",
+    "Preview this bug report. A canceled pickup still appears until refresh. Separate observations from possible causes.",
+    "A withdrawn code stayed on an open display. Revise the plan, preserve unchanged checks and explain what to retest."
+  ],
+  "brandColor": "#235184",
+  "brandColorDark": "#66EAD0"
+}

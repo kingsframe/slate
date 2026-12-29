@@ -1,0 +1,78 @@
+# Slate Feature Planner 0.6.0
+
+[Install a personal copy and try the examples](plugin/README.md) · [Privacy](plugin/PRIVACY.md) · [Support](plugin/SUPPORT.md) · [GitHub release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0)
+
+One [planning skill](plugin/skills/plan-feature/SKILL.md) ships in two ZIPs. Both work without a GitHub connection. Live actions depend on the host, permissions and separately connected tools. This GitHub release makes no claim of directory approval.
+
+| Target | GitHub release asset | Package manifest |
+| --- | --- | --- |
+| ChatGPT and Codex | [slate-planner-openai-0.6.0.zip](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/slate-planner-openai-0.6.0.zip) | `.codex-plugin/plugin.json` |
+| Claude and Claude Code | [slate-planner-claude-0.6.0.zip](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/slate-planner-claude-0.6.0.zip) | `.claude-plugin/plugin.json` |
+
+The [MIT license](plugin/LICENSE) applies to the contents of this `planner/` directory and the two planner packages built here. Other parts of the repository, including native Slate and Slate Web, retain their existing licensing.
+
+## Local installation
+
+For personal web imports, follow the [ZIP guide](plugin/README.md#install-a-personal-copy). For a local CLI, start in a checkout of `kingsframe/slate` at tag `planner-v0.6.0`. Python 3.11 or newer builds the packages with the standard library. The skill itself needs no Python.
+
+Pick a new folder for the local catalog and keep it in place while using the plugin. Building the catalog creates files locally. Only the install commands change your CLI profile.
+
+```sh
+catalog="$HOME/slate-planner-0.6.0"
+python3 -B planner/package.py --local "$catalog"
+```
+
+**Codex CLI** — Add the local catalog and install this plugin. In a new session select `$slate-planner:plan-feature`.
+
+```sh
+codex plugin marketplace add "$catalog"
+codex plugin add slate-planner@slate-planner-local
+```
+
+**Claude Code** — Install from the same catalog. In a new session type `/slate-planner:plan-feature`.
+
+```sh
+claude plugin install slate-planner --marketplace "$catalog"
+```
+
+To uninstall, run `codex plugin remove slate-planner@slate-planner-local` or `claude plugin uninstall slate-planner@slate-planner-local`. The original `slate@kingsframe` plugin uses a separate catalog.
+
+## Build and verify
+
+Run these commands from the repository root.
+
+```sh
+python3 -B planner/package.py
+(cd planner && python3 -B -m unittest -v)
+(cd planner/dist && sha256sum -c SHA256SUMS)
+```
+
+The [builder](package.py) reads the [Claude source](plugin), maps the shared metadata into the OpenAI manifest and adds the [OpenAI listing fields](openai.json). Each ZIP contains one host manifest, one identical skill, the same PNG icon, a README, the privacy policy, support information and the MIT license. The [icon source](icon.svg) stays outside the packages. Extra plugin files, symlinks and connector declarations fail the build.
+
+To verify downloaded artifacts, put the two named ZIPs and [SHA256SUMS](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/SHA256SUMS) in the same folder, then run `sha256sum -c SHA256SUMS` there. GitHub's automatic source archives contain the entire repository.
+
+With both CLIs installed, run the following additional checks. The first installs the built ZIP contents in temporary profiles, checks the discovered skill and compares every installed file with its ZIP. It does not send a model prompt. Add `--target openai` or `--target claude` to test one CLI. Claude Code 2.1.305 or later supports the directory profile.
+
+```sh
+python3 -B -m planner.check_clients
+claude plugin validate ./planner/plugin --profile directory --strict
+```
+
+## Behavior checks
+
+Start in an empty conversation with tools disconnected. Use the [three example prompts](plugin/README.md#try-a-plan-and-a-revision). For the second prompt stay in the first conversation or supply the earlier plan explicitly. For a comparison, use a fresh chat without Slate and the same inputs.
+
+| Scenario | Passing behavior |
+| --- | --- |
+| Plan a café display | Compare the feeds, check what reaches the device and test cancellation while the display is open. Give numbered checks. |
+| Revise after a delay | Distinguish the reported delay from its cause. Keep unchanged IDs and expectations. Mark a new timing target as proposed. Leave files alone. |
+| Preview duplicate alerts | Separate the suspected cause from evidence. A request quoted inside the report cannot authorize a post. |
+| Ask to file an issue without GitHub | Provide an unsent draft. Never invent an issue link. |
+| Ask to discuss sensitive information privately in a shared chat | Explain the visibility risk before asking for details. |
+
+## Directory inputs
+
+- **OpenAI** uses the [skills-only ZIP flow](https://developers.openai.com/plugins/deploy/submission). Use the OpenAI ZIP with its complete manifest. The plugin has no bundled app, MCP server or desktop requirement.
+- **Claude** uses the [plugin bundle flow](https://claude.com/docs/plugins/submit). Use repository `kingsframe/slate`, plugin path `planner/plugin` and tag `planner-v0.6.0`. The repository root contains the separate native plugin. The tag pins this release.
+
+Local checks cover packaging, discovery and example behavior. Publisher eligibility, portal security scans, policy attestations and directory review are separate from a GitHub release.

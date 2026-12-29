@@ -1,0 +1,21 @@
+{
+  "name": "slate-planner",
+  "displayName": "Slate Feature Planner",
+  "version": "0.6.0",
+  "description": "Turn an idea or bug report into a feature plan. Compare what to reuse, test the riskiest assumption first and revise acceptance checks after a trial.",
+  "author": {
+    "name": "Kingsframe",
+    "url": "https://github.com/kingsframe"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/kingsframe/slate",
+  "homepage": "https://github.com/kingsframe/slate/tree/main/planner/plugin",
+  "documentationUrl": "https://github.com/kingsframe/slate/blob/main/planner/plugin/README.md",
+  "supportUrl": "https://github.com/kingsframe/slate/blob/main/planner/plugin/SUPPORT.md",
+  "privacyPolicyUrl": "https://github.com/kingsframe/slate/blob/main/planner/plugin/PRIVACY.md",
+  "icon": "./assets/icon.png",
+  "keywords": [
+    "feature planning", "product requirements", "acceptance criteria", "test planning",
+    "implementation plan", "bug triage", "user feedback", "design review"
+  ]
+}

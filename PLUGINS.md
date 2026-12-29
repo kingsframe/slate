@@ -1,5 +1,9 @@
 # Install Slate once
 
+## Slate Feature Planner for OpenAI and Claude
+
+For planning, revisions and report previews without a GitHub dependency, [install Slate Feature Planner](planner/plugin/README.md). Both packages use the same skill. For local CLI installation and testing, see [the planner guide](planner/README.md#local-installation). The remaining sections describe the original integrations.
+
 ## ChatGPT web
 
 Use the [Slate Web setup guide](web/README.md) for the browser ZIP, the Project instructions and help with a missing `capabilities` field. No local tools are needed. The commands below cover native installations.
