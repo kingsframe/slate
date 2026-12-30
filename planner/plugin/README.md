@@ -4,17 +4,6 @@ Describe the change someone needs. Slate helps you decide what they should see, 
 
 **Version 0.6.0** · [Privacy](https://github.com/kingsframe/slate/blob/main/planner/plugin/PRIVACY.md) · [Help and troubleshooting](https://github.com/kingsframe/slate/blob/main/planner/plugin/SUPPORT.md) · [MIT license](https://github.com/kingsframe/slate/blob/main/planner/plugin/LICENSE)
 
-## Install a personal copy
-
-Choose the file for your assistant. Both packages contain the same planning skill. A personal import is separate from a public directory listing.
-
-| Assistant | File | Where to add it |
-| --- | --- | --- |
-| ChatGPT or Codex | [OpenAI ZIP](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/slate-planner-openai-0.6.0.zip) | On [ChatGPT web](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt), open Plugins and select **Add ZIP file** where available. |
-| Claude | [Claude ZIP](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/slate-planner-claude-0.6.0.zip) | Open [Plugins](https://claude.ai/plugins), then **Add** or **New** and **Upload plugin**. See [Claude's installation guide](https://claude.com/docs/plugins/overview). |
-
-For a single Claude Code session, unpack the Claude ZIP into an empty folder and run `claude --plugin-dir /absolute/path/to/that-folder`. In the session use `/slate-planner:plan-feature`. See [local setup](https://github.com/kingsframe/slate/tree/main/planner#local-installation) for Codex CLI.
-
 ## Try a plan and a revision
 
 Select Slate Feature Planner in a new chat. Use these fictional examples with no connections.
@@ -39,8 +28,6 @@ Expect an unsent report that separates the observation from the proposed remedy 
 
 ## Tools and visibility
 
-Planning works from the conversation alone. The package supplies written instructions, an icon and documentation. It starts no code, installs no dependencies and has no connector, analytics, local notes or background service.
+Planning works from the conversation alone. The planner consists of written instructions, an icon and documentation. It has no executable code, built-in connector, analytics, local notes or background service.
 
 If you request implementation, an assistant with coding tools may inspect or change files and run checks. A separately connected GitHub tool can read issues or post an approved issue or ordinary comment only when it supports that action. Review the repository, audience and text first. Without the action you get a draft. In a shared conversation other members may see drafts and retrieved information.
-
-For local notes and release verification, see [native Slate](https://github.com/kingsframe/slate/blob/main/PLUGINS.md). The [Slate Web ZIP](https://github.com/kingsframe/slate/blob/main/web/README.md) is a separate personal plugin that declares GitHub as a dependency.
