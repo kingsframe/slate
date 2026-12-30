@@ -58,6 +58,18 @@ class Planner(unittest.TestCase):
                         self.assertTrue(ui["supportURL"].endswith("/SUPPORT.md"))
                         self.assertEqual(ui["logo"], ui["composerIcon"])
 
+    def test_installer_instructions_stay_outside_directory_packages(self):
+        # Claude reviews all bundled text, even when a command is only an example.
+        for name in (*package.SHARED, package.CLAUDE):
+            if name == package.ICON:
+                continue
+            with self.subTest(name=name):
+                text = (self.src / name).read_text()
+                self.assertNotRegex(text, r"(?i)--plugin-dir|/releases/download/|"
+                                          r"\b(?:claude|codex) plugin (?:add|install)\b|"
+                                          r"\b(?:upload plugin|add zip file)\b")
+        self.assertIn("separately connected GitHub", (self.src / "README.md").read_text())
+
     def test_repeatable_checksums_and_no_working_notes(self):
         self.build()
         sums = (self.out / "SHA256SUMS").read_bytes()

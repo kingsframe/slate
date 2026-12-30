@@ -1,6 +1,6 @@
 # Slate Feature Planner 0.6.0
 
-[Install a personal copy and try the examples](plugin/README.md) · [Privacy](plugin/PRIVACY.md) · [Support](plugin/SUPPORT.md) · [GitHub release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0)
+[Install a personal copy](#install-a-personal-copy) · [Try the examples](plugin/README.md#try-a-plan-and-a-revision) · [Privacy](plugin/PRIVACY.md) · [Support](plugin/SUPPORT.md) · [GitHub release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0)
 
 One [planning skill](plugin/skills/plan-feature/SKILL.md) ships in two ZIPs. Both work without a GitHub connection. Live actions depend on the host, permissions and separately connected tools. This GitHub release makes no claim of directory approval.
 
@@ -11,9 +11,20 @@ One [planning skill](plugin/skills/plan-feature/SKILL.md) ships in two ZIPs. Bot
 
 The [MIT license](plugin/LICENSE) applies to the contents of this `planner/` directory and the two planner packages built here. Other parts of the repository, including native Slate and Slate Web, retain their existing licensing.
 
+## Install a personal copy
+
+Use the ZIP for your assistant in the table above. Keep it intact for a web import. GitHub's automatic source archives contain several plugins.
+
+- **ChatGPT** — In [Plugins](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt), choose **Add ZIP file** where available and select the OpenAI ZIP.
+- **Claude** — Open [Plugins](https://claude.ai/plugins), then **Add** or **New** and **Upload plugin**. Choose the Claude ZIP. See [Claude's installation guide](https://claude.com/docs/plugins/overview).
+
+If a control is missing, check whether your active workspace permits personal imports. Start a new chat and choose **Slate Feature Planner**. A personal import is independent of a public listing.
+
+For a single Claude Code session, unpack the Claude ZIP into an empty folder and run `claude --plugin-dir /absolute/path/to/that-folder`. In the session use `/slate-planner:plan-feature`.
+
 ## Local installation
 
-For personal web imports, follow the [ZIP guide](plugin/README.md#install-a-personal-copy). For a local CLI, start in a checkout of `kingsframe/slate` at tag `planner-v0.6.0`. Python 3.11 or newer builds the packages with the standard library. The skill itself needs no Python.
+For a local CLI, start in a checkout of `kingsframe/slate`. Use tag `planner-v0.6.0` to reproduce the original GitHub ZIPs. Python 3.11 or newer builds the packages with the standard library. The skill itself needs no Python.
 
 Pick a new folder for the local catalog and keep it in place while using the plugin. Building the catalog creates files locally. Only the install commands change your CLI profile.
 
@@ -72,7 +83,9 @@ Start in an empty conversation with tools disconnected. Use the [three example p
 
 ## Directory inputs
 
+Build both directory packages from `planner-v0.6.0-r2`. This revision keeps the original 0.6.0 skill and moves installation help outside the submitted folder. Keep setup steps, shell commands, and personal downloads in this guide. The [original GitHub release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0) retains its original archives and checksums.
+
 - **OpenAI** uses the [skills-only ZIP flow](https://developers.openai.com/plugins/deploy/submission). Use the OpenAI ZIP with its complete manifest. The plugin has no bundled app, MCP server or desktop requirement.
-- **Claude** uses the [plugin bundle flow](https://claude.com/docs/plugins/submit). Use repository `kingsframe/slate`, plugin path `planner/plugin` and tag `planner-v0.6.0`. The repository root contains the separate native plugin. The tag pins this release.
+- **Claude** uses the [plugin bundle flow](https://claude.com/docs/plugins/submit). Use repository `kingsframe/slate`, plugin path `planner/plugin` and tag `planner-v0.6.0-r2`. The repository root contains the separate native plugin.
 
 Local checks cover packaging, discovery and example behavior. Publisher eligibility, portal security scans, policy attestations and directory review are separate from a GitHub release.

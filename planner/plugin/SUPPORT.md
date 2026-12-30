@@ -8,11 +8,10 @@ For help with either edition, [open a GitHub issue for Kingsframe](https://githu
 
 | What you see | What to check |
 | --- | --- |
-| The importer cannot find a plugin | Use the [named ZIP for your assistant](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0). GitHub's automatic source archive contains several plugins. Leave the named ZIP intact for web import. |
-| There is no upload option | Check the active workspace and whether its administrator allows personal imports. Use the [local instructions](https://github.com/kingsframe/slate/tree/main/planner#local-installation) if your environment supports them. |
-| You see Slate or Slate Web | Choose **Slate Feature Planner**. Start a new chat after installation. In Codex select `$slate-planner:plan-feature`. In Claude Code use `/slate-planner:plan-feature`. |
+| You need help getting started | See the [planner guide](https://github.com/kingsframe/slate/tree/main/planner) for supported hosts and the [sample conversation](https://github.com/kingsframe/slate/blob/main/planner/plugin/README.md#try-a-plan-and-a-revision) for a first trial. |
+| You see Slate or Slate Web | Choose **Slate Feature Planner** in a new chat. These are separate plugins. |
 | You expected a GitHub post and received a draft | Check which actions the current host offers, your account's repository access and any workspace restrictions. An issue reader alone cannot publish. Check GitHub for an existing post before requesting another attempt. |
 | A new chat lost the plan | Paste the last plan with its check IDs, give the new evidence and ask for a revision. This edition has no private note store. |
 | A teammate can see a draft | Review who has access to your chat or project. Move private work to a private conversation before discussing details. |
 
-For host account or upload problems, contact [OpenAI](https://help.openai.com/) or [Anthropic](https://support.claude.com/). See our [privacy policy](https://github.com/kingsframe/slate/blob/main/planner/plugin/PRIVACY.md) for retention and removal.
+For account or workspace access problems, contact [OpenAI](https://help.openai.com/) or [Anthropic](https://support.claude.com/). See our [privacy policy](https://github.com/kingsframe/slate/blob/main/planner/plugin/PRIVACY.md) for retention and removal.
