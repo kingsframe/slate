@@ -10,7 +10,7 @@ import unicodedata
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 NAME = "slate-planner"
 REPO = "https://github.com/kingsframe/slate"
 CLAUDE = ".claude-plugin/plugin.json"
