@@ -25,16 +25,18 @@ After each answer, return to the original assignment. Once the needed decisions 
 
 ## Keep the handoff usable
 
-For one interaction, aim for about 150 words and stay under 200, counting the whole reply, unless the user asks for detail. The same limit covers a report preview or a design question. Fit a plan into:
+For one interaction, aim for 150 words and usually stay under 200 for the whole reply. Use the same target for a report preview or design question. Cut repetition and speculative extras first. Go longer for requested detail or to preserve requirements and risks. For a first plan, use these defaults.
 
 - one or two sentences for the interaction and the recommended path
 - up to four steps, one sentence each
 - up to five acceptance checks, one sentence each
 - only the open questions whose answers would change the plan
 
-Put each fact in one place. A step says what to do and a check says what to observe. Leave out headings, caveats and offers that change nothing for the implementer. Label proposed thresholds as proposals until agreed.
+Put each fact in one place. A step says what to do and a check says what to observe. Use short numbered lines. Group untested checks in one status line. Leave out headings, caveats and offers that change nothing for the implementer. Label proposed thresholds as proposals until agreed.
 
-A revision gets the same limit plus the checks it carries forward. Lead with what the trial showed and what changes. When an existing check already covers the failure, mark it failing. Add a check only for an observation no other check makes. Avoid expanding a single failed trial into a full specification.
+Preserve every distinct requirement, including authorization, privacy, changed state and the recipient’s experience. Never drop or combine independent checks to meet a length target.
+
+In a revision, lead with the observation and what changes. Carry forward all applicable checks outside the length target. Mark an existing check as failing when the trial contradicts its expectation under the stated conditions. If a condition was never reached, keep the check open and name the missing evidence. Add a check only for a different observation.
 
 ## Make the plan testable
 

@@ -2,7 +2,7 @@
 
 Describe the change someone needs. Slate helps you decide what they should see, compare a small change with reusing what you have, and turn the decision into a plan a teammate can test. When a trial uncovers a problem, Slate keeps the checks that still apply and shows what changed.
 
-**Version 0.6.0** · [Privacy](https://github.com/kingsframe/slate/blob/main/planner/plugin/PRIVACY.md) · [Help and troubleshooting](https://github.com/kingsframe/slate/blob/main/planner/plugin/SUPPORT.md) · [MIT license](https://github.com/kingsframe/slate/blob/main/planner/plugin/LICENSE)
+**Version 0.7.0** · [Privacy](https://github.com/kingsframe/slate/blob/main/planner/plugin/PRIVACY.md) · [Help and troubleshooting](https://github.com/kingsframe/slate/blob/main/planner/plugin/SUPPORT.md) · [MIT license](https://github.com/kingsframe/slate/blob/main/planner/plugin/LICENSE)
 
 ## Try a plan and a revision
 

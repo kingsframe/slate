@@ -1,7 +1,7 @@
 {
   "name": "slate-planner",
   "displayName": "Slate Feature Planner",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Turn an idea or bug report into a feature plan. Compare what to reuse, test the riskiest assumption first and revise acceptance checks after a trial.",
   "author": {
     "name": "Kingsframe",

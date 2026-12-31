@@ -1,6 +1,6 @@
 # Slate Feature Planner privacy policy
 
-This policy covers the OpenAI and Claude editions of Slate Feature Planner 0.6.0 published by Kingsframe. It applies from the [GitHub release date](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0). [Native Slate and Slate Web](https://github.com/kingsframe/slate/blob/main/PRIVACY.md) have separate data practices.
+This policy covers the OpenAI and Claude editions of Slate Feature Planner 0.7.0 published by Kingsframe. It applies from the [GitHub release date](https://github.com/kingsframe/slate/releases/tag/planner-v0.7.0). [Native Slate and Slate Web](https://github.com/kingsframe/slate/blob/main/PRIVACY.md) have separate data practices.
 
 ## Planning in chat
 

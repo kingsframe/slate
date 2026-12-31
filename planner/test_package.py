@@ -39,14 +39,14 @@ class Planner(unittest.TestCase):
         for host, kind in (("openai", "codex"), ("claude", "claude")):
             with self.subTest(host=host):
                 manifest = f".{kind}-plugin/plugin.json"
-                with ZipFile(self.out / f"slate-planner-{host}-0.6.0.zip") as z:
+                with ZipFile(self.out / f"slate-planner-{host}-{package.VERSION}.zip") as z:
                     self.assertIsNone(z.testzip())
                     self.assertCountEqual(z.namelist(), shared | {manifest})
                     for name in shared:
                         self.assertEqual(z.read(name), (self.src / name).read_bytes())
                     meta = json.loads(z.read(manifest))
                     self.assertEqual(meta["license"], "MIT")
-                    self.assertEqual(meta["version"], "0.6.0")
+                    self.assertEqual(meta["version"], package.VERSION)
                     self.assertEqual(meta["name"], "slate-planner")
                     if host == "claude":
                         self.assertEqual(z.read(manifest), (self.src / manifest).read_bytes())
@@ -57,6 +57,19 @@ class Planner(unittest.TestCase):
                         self.assertTrue(ui["privacyPolicyURL"].endswith("/PRIVACY.md"))
                         self.assertTrue(ui["supportURL"].endswith("/SUPPORT.md"))
                         self.assertEqual(ui["logo"], ui["composerIcon"])
+
+    def test_release_docs_match_the_packaged_version_and_invocation(self):
+        guide = (package.ROOT / "README.md").read_text()
+        readme = (self.src / "README.md").read_text()
+        privacy = (self.src / "PRIVACY.md").read_text()
+        version = package.VERSION
+        for host in ("openai", "claude"):
+            self.assertIn(f"planner-v{version}/slate-planner-{host}-{version}.zip", guide)
+        self.assertIn(f"tag `planner-v{version}`", guide)
+        self.assertIn(f"Version {version}", readme)
+        self.assertIn(f"/releases/tag/planner-v{version}", privacy)
+        for prefix in ("/", "$"):
+            self.assertIn(f"{prefix}{package.NAME}:plan-feature", readme)
 
     def test_installer_instructions_stay_outside_directory_packages(self):
         # Claude reviews all bundled text, even when a command is only an example.
@@ -144,7 +157,7 @@ class Planner(unittest.TestCase):
         path = self.src / package.CLAUDE
         self.edit(path, license="other")
         self.reject()
-        self.edit(path, license="MIT", version="0.6.1")
+        self.edit(path, license="MIT", version="0.6.0")
         self.reject()
 
     def test_broken_policy_url(self):
