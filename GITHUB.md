@@ -45,7 +45,7 @@ python3 -m slate observe D/restored.json D/sample.json
 
 Release recording requires publication before merge, then deployment. For reporting, a closed issue can still be checked against its unchanged evidence. A plan without measurements can have a release record but no timer or metric report. Use [sample.json](examples/sample.json) with the recorded plan ID, matching metric, observation time at or after the window and a source. Null is inconclusive. Future observations are rejected.
 
-Even a result preview rechecks GitHub. Add `--post` only to publish the outcome. An existing Centaur run can send a provider event during observation, so check the release file and [integration guide](CENTAUR.md) first. Repeated identical writes reuse the operator's existing record. Inspect any conflict. A target result alone cannot establish causality.
+Even a result preview rechecks GitHub. Add `--post` only to publish the outcome. Repeated identical writes reuse the operator's existing record. Inspect any conflict. A target result alone cannot establish causality.
 
 ## Earlier records
 

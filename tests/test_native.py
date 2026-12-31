@@ -58,8 +58,7 @@ class NativeInstall(unittest.TestCase):
         result = subprocess.check_output([sys.executable, ".slate-tools", "demo"],
                                          cwd=self.root, text=True)
         self.assertIn("Target missed", result)
-        for filename in ("centaur.py", "ollama.py"):
-            self.assertFalse((self.root / ".slate-tools/slate" / filename).exists())
+        self.assertFalse((self.root / ".slate-tools/slate/ollama.py").exists())
         call = [sys.executable, ".slate-tools", "plan", ".slate-tools/examples/project.json",
                 "--draft", ".slate-tools/examples/draft.json"]
         output = subprocess.check_output(call, cwd=self.root, text=True)

@@ -204,19 +204,19 @@ def existing_comment(rows, login, body):
     return matches[0] if matches else None
 
 
-def verify_release(plan, record, run=None):
+def verify_release(plan, record):
     current, rows = _release(plan, record["plan_issue"], record["pr"], record["at"], record["evidence"])
     if current != record:
         raise ValueError("release no longer matches GitHub")
     login = gh("user")["login"]
     # A receipt is optional. If present, it also pins the supplied deployment
-    # evidence and timer, which the merged PR cannot independently establish.
-    receipt = existing_comment(rows, login, receipt_body(plan, record, run))
+    # evidence, which the merged PR cannot independently establish.
+    receipt = existing_comment(rows, login, receipt_body(plan, record))
     return login, rows, receipt
 
 
-def post(plan, record, body, *, run=None):
-    login, rows, _ = verify_release(plan, record, run)
+def post(plan, record, body):
+    login, rows, _ = verify_release(plan, record)
     repo, n = issue_ref(plan["project"]["issue"])
     existing = existing_comment(rows, login, body)
     if existing:
@@ -227,16 +227,22 @@ def post(plan, record, body, *, run=None):
     return result["html_url"]
 
 
-def receipt_body(plan, record, run):
+def release_state(plan, record):
+    # The unused null "run" keeps release files readable by earlier versions.
+    return {"op": "review", "plan": plan, "release": record, "run": None}
+
+
+def receipt_body(plan, record):
+    # Published receipts are matched exactly, so keep their null "run" field.
     entry = {"plan_issue": record["plan_issue"], "release": record,
-             "run": run, "plan_id": plan["id"]}
+             "run": None, "plan_id": plan["id"]}
     return f"<!-- slate-release:{plan['id']} -->\n\n## Deployment receipt\n" + snapshot(entry)
 
 
 def record_release(state):
     """Write an opt-in recovery point on the parent, under the operator's login."""
     plan, record = state["plan"], state["release"]
-    return post(plan, record, receipt_body(plan, record, state["run"]), run=state["run"])
+    return post(plan, record, receipt_body(plan, record))
 
 
 def restore(ref, comment_id):
@@ -250,11 +256,11 @@ def restore(ref, comment_id):
         raise ValueError("receipt must be yours and on the given issue")
     receipt = read_snapshot(item["body"])
     plan, _ = published(ref, receipt["plan_issue"], reporting=True)
-    record, run = receipt["release"], receipt["run"]
+    record = receipt["release"]
     if (receipt["plan_issue"] != record["plan_issue"]
-            or not same(item["body"], receipt_body(plan, record, run))):
+            or not same(item["body"], receipt_body(plan, record))):
         raise ValueError("receipt and plan disagree")
-    _, _, match = verify_release(plan, record, run)
+    _, _, match = verify_release(plan, record)
     if not match or match["id"] != comment_id:
         raise ValueError("missing or conflicting deployment receipt")
-    return {"op": "review", "plan": plan, "release": record, "run": run}
+    return release_state(plan, record)

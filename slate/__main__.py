@@ -13,7 +13,6 @@ from .core import (MEASUREMENTS, due_at, evaluate, make_plan, plan_body, result_
 
 PACKAGE = Path(__file__).resolve().parent
 EXAMPLES = PACKAGE.parent / "examples"
-HAS_CENTAUR = (PACKAGE / "centaur.py").is_file()
 HAS_OLLAMA = (PACKAGE / "ollama.py").is_file()
 
 
@@ -56,11 +55,9 @@ def parse():
     p.add_argument("--github", action="store_true", help="read report from project.issue")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--draft", help="use a local JSON proposal")
-    p.set_defaults(centaur=False, ollama=None)
+    p.set_defaults(ollama=None)
     if HAS_OLLAMA:
         group.add_argument("--ollama", metavar="MODEL", help="use an installed local Ollama model")
-    if HAS_CENTAUR:
-        group.add_argument("--centaur", action="store_true", help="request an agent turn")
     p.add_argument("--out", type=Path, default=Path(".slate/plan.json"))
     p = subs.add_parser("publish", help="create or reuse a GitHub plan issue")
     p.add_argument("plan")
@@ -76,9 +73,6 @@ def parse():
     p.add_argument("--pr", type=int, required=True)
     p.add_argument("--at", required=True, help="deployment timestamp with timezone")
     p.add_argument("--evidence", required=True, help="deployment URL or reference")
-    p.set_defaults(centaur=False)
-    if HAS_CENTAUR:
-        p.add_argument("--centaur", action="store_true", help="start durable review timer")
     p.add_argument("--out", type=Path, default=Path(".slate/release.json"))
     p.add_argument("--record", action="store_true", help="publish recovery receipt on original issue")
     p = subs.add_parser("restore", help="recover from your GitHub receipt")
@@ -121,13 +115,7 @@ def workflow(args):
                   ", ".join(sorted(MEASUREMENTS - known)), file=sys.stderr)
             project = {k: v for k, v in project.items() if k not in MEASUREMENTS}
         validate(project)
-        if args.centaur:
-            from . import centaur
-            run = centaur.start({"op": "plan", "project": project})
-            print("Centaur run:", run, file=sys.stderr)
-            output = centaur.wait(run)
-            plan = make_plan(project, output["draft"])
-        elif args.ollama:
+        if args.ollama:
             from . import ollama
             plan = make_plan(project, ollama.draft(project, args.ollama))
         else:
@@ -158,12 +146,7 @@ def workflow(args):
         plan = load(args.plan)
         verify(plan)
         record = github.release(plan, args.plan_issue, args.pr, args.at, args.evidence)
-        params = {"op": "review", "plan": plan, "release": record}
-        run = None
-        if args.centaur and "metric" in plan["project"]:
-            from . import centaur
-            run = centaur.start(params)
-        state = {**params, "run": run}
+        state = github.release_state(plan, record)
         save(args.out, state)
         if args.record:
             print("Receipt:", github.record_release(state))
@@ -173,8 +156,6 @@ def workflow(args):
         else:
             print("Release recorded without measurement or review timer.")
         print("Plan ID:", plan["id"])
-        if run:
-            print("Centaur run:", run)
     else:
         state = load(args.release)
         plan, record = state["plan"], state["release"]
@@ -182,17 +163,11 @@ def workflow(args):
         result = evaluate(plan, record["at"], sample)
         if timestamp(sample["observed_at"]) > datetime.now(timezone.utc):
             raise ValueError("observation cannot be in the future")
-        if not args.post or state["run"]:
-            github.verify_release(plan, record, state["run"])
-        if state["run"]:
-            if not HAS_CENTAUR:
-                raise ValueError("this record requires the optional Centaur integration")
-            from . import centaur
-            if centaur.observe(state["run"], sample) != result:
-                raise ValueError("Centaur result differs from local evaluation")
+        if not args.post:
+            github.verify_release(plan, record)
         body = result_body(plan, record, result)
         if args.post:
-            url = github.post(plan, record, body, run=state["run"])
+            url = github.post(plan, record, body)
             print(body, url, sep="\n")
             telemetry.record("outcome_reviewed", plan["project"]["issue"], revision=plan["id"])
         else:

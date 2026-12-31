@@ -1,4 +1,3 @@
-import copy
 import io
 import json
 import os
@@ -12,7 +11,7 @@ from unittest.mock import patch
 
 from slate.__main__ import EXAMPLES, load, main, parse, save
 from slate.core import approved, evaluate, make_plan, plan_body, verify
-from slate import centaur, github
+from slate import github
 
 
 LEGACY = Path(__file__).parent / "fixtures/v0.3.1"
@@ -194,11 +193,9 @@ class Sandbox(unittest.TestCase):
             self.assertEqual(self.items, [])
             self.cli("publish", plan)
             self.assertNotIn("approval", self.cli("check", data["issue"], "--plan-issue", 43))
-            with patch.object(centaur, "start") as timer:
-                output = self.cli("release", plan, "--plan-issue", 43, "--pr", 45, "--at",
-                                  "2026-10-01T00:00:00Z", "--evidence", "build", "--centaur",
-                                  "--record", "--out", release)
-                timer.assert_not_called()
+            output = self.cli("release", plan, "--plan-issue", 43, "--pr", 45, "--at",
+                              "2026-10-01T00:00:00Z", "--evidence", "build",
+                              "--record", "--out", release)
             self.assertNotIn("Review due", output)
             with self.assertRaisesRegex(ValueError, "missing measurement fields"):
                 self.cli("observe", release, EXAMPLES / "sample.json", "--post")
@@ -270,8 +267,13 @@ class Sandbox(unittest.TestCase):
             github.record_release({**state, "release": {**record, "evidence": "deploy2"}})
         with self.assertRaisesRegex(ValueError, "conflicting"):
             github.post(plan, {**record, "evidence": "different"}, "result")
-        with self.assertRaisesRegex(ValueError, "conflicting"):
-            github.verify_release(plan, record, "other-run")
+        with_run = self.results[0]["body"].replace('"run": null', '"run": "run1"')
+        self.assertIn("run1", with_run)
+        with patch.dict(self.results[0], body=with_run):
+            with self.assertRaisesRegex(ValueError, "conflicting"):
+                github.verify_release(plan, record)
+            with self.assertRaisesRegex(ValueError, "disagree"):
+                github.restore(ref, 123)
         with patch.dict(self.results[0]["user"], login="other"), self.assertRaisesRegex(ValueError, "yours"):
             github.restore(ref, 123)
         with patch.dict(self.results[0], body=self.results[0]["body"] + "edit"), self.assertRaises(ValueError):
@@ -364,23 +366,3 @@ class Formats(unittest.TestCase):
             self.assertEqual(len(github.gh("issues?per_page=100", pages=True)), 101)
         with patch.object(github, "gh", return_value=[]), self.assertRaisesRegex(ValueError, "incomplete"):
             github.comments("org/repo", {"number": 11, "comments": 1})
-
-
-class Client(unittest.TestCase):
-    def test_idempotent_submission(self):
-        args = {"op": "plan", "project": proposal()["project"]}
-        with patch.object(centaur, "api", return_value={"run_id": "run1"}) as request:
-            centaur.start(args)
-            centaur.start(copy.deepcopy(args))
-            self.assertEqual(request.call_args_list[0], request.call_args_list[1])
-
-    def test_completed_review_not_resent(self):
-        with patch.object(centaur, "api", return_value={
-                "run": {"status": "completed", "result": {"output": {"value": 1}}}}) as request:
-            self.assertEqual(centaur.observe("run1", {}), {"value": 1})
-            self.assertTrue(all(len(call.args) == 1 for call in request.call_args_list))
-
-    def test_credentials_stay_on_https_or_loopback(self):
-        with patch.dict(os.environ, {"CENTAUR_API_URL": "http://example.org"}):
-            with self.assertRaises(ValueError):
-                centaur.api("runs")
