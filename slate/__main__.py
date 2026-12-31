@@ -154,10 +154,11 @@ def workflow(args):
         if "metric" in plan["project"]:
             print("Review due:", due_at(plan, args.at).isoformat())
         else:
-            print("Release recorded without measurement or review timer.")
+            print("Release recorded without a measurement.")
         print("Plan ID:", plan["id"])
     else:
         state = load(args.release)
+        github.refuse_run(state)
         plan, record = state["plan"], state["release"]
         sample = load(args.sample)
         result = evaluate(plan, record["at"], sample)

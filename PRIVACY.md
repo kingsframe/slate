@@ -28,7 +28,7 @@ When comparing components, Slate starts with local evidence. Public searches use
 
 ## Issue plans and reporting
 
-Ordinary investigation and engineering do not require tracker writes or a stored plan. Explicit plan publication includes the original report, proposed change, checks and any supplied contact or complete measurement group. A requested receipt includes deployment evidence and any timer ID. Check the audience and omit secrets. A request to build from an existing issue alone permits no additional publication. The helper stores no conversation history.
+Ordinary investigation and engineering do not require tracker writes or a stored plan. Explicit plan publication includes the original report, proposed change, checks and any supplied contact or complete measurement group. A requested receipt includes deployment evidence. Check the audience and omit secrets. A request to build from an existing issue alone permits no additional publication. The helper stores no conversation history.
 
 ## Usage metrics
 

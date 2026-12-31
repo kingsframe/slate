@@ -232,6 +232,13 @@ def release_state(plan, record):
     return {"op": "review", "plan": plan, "release": record, "run": None}
 
 
+def refuse_run(entry):
+    """Stop on a release tied to a Centaur run, whose own verdict can no longer be checked."""
+    if entry["run"] is not None:
+        raise ValueError("this release has a Centaur run ID, which Slate no longer supports. "
+                         "Use a v0.7.0 source checkout to review it")
+
+
 def receipt_body(plan, record):
     # Published receipts are matched exactly, so keep their null "run" field.
     entry = {"plan_issue": record["plan_issue"], "release": record,
@@ -241,6 +248,7 @@ def receipt_body(plan, record):
 
 def record_release(state):
     """Write an opt-in recovery point on the parent, under the operator's login."""
+    refuse_run(state)
     plan, record = state["plan"], state["release"]
     return post(plan, record, receipt_body(plan, record))
 
@@ -255,6 +263,7 @@ def restore(ref, comment_id):
             or item["id"] != comment_id):
         raise ValueError("receipt must be yours and on the given issue")
     receipt = read_snapshot(item["body"])
+    refuse_run(receipt)
     plan, _ = published(ref, receipt["plan_issue"], reporting=True)
     record = receipt["release"]
     if (receipt["plan_issue"] != record["plan_issue"]

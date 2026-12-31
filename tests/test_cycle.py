@@ -1,3 +1,4 @@
+import copy
 import io
 import json
 import os
@@ -267,13 +268,6 @@ class Sandbox(unittest.TestCase):
             github.record_release({**state, "release": {**record, "evidence": "deploy2"}})
         with self.assertRaisesRegex(ValueError, "conflicting"):
             github.post(plan, {**record, "evidence": "different"}, "result")
-        with_run = self.results[0]["body"].replace('"run": null', '"run": "run1"')
-        self.assertIn("run1", with_run)
-        with patch.dict(self.results[0], body=with_run):
-            with self.assertRaisesRegex(ValueError, "conflicting"):
-                github.verify_release(plan, record)
-            with self.assertRaisesRegex(ValueError, "disagree"):
-                github.restore(ref, 123)
         with patch.dict(self.results[0]["user"], login="other"), self.assertRaisesRegex(ValueError, "yours"):
             github.restore(ref, 123)
         with patch.dict(self.results[0], body=self.results[0]["body"] + "edit"), self.assertRaises(ValueError):
@@ -291,6 +285,38 @@ class Sandbox(unittest.TestCase):
         with patch.dict(self.parent, state="closed"):
             self.assertEqual(github.restore(ref, 123), state)
         self.assertEqual(len(self.results), 1)
+
+    def test_centaur_releases_are_refused(self):
+        plan = self.publish_current()
+        record = github.release(plan, 43, 45, "2026-10-01T00:00:00Z", "deploy1")
+        state = github.release_state(plan, record)
+        legacy = {**state, "run": "run1"}
+        body = github.receipt_body(plan, record)
+        legacy_body = body.replace('"run": null', '"run": "run1"')
+        self.assertNotEqual(body, legacy_body)
+        receipt = {"id": 123, "user": {"login": "slate-test"}, "html_url": "https://example.org/result"}
+        with tempfile.TemporaryDirectory() as folder:
+            release, sample = (Path(folder) / name for name in ("release", "sample"))
+            sample.write_text(json.dumps({**load(EXAMPLES / "sample.json"), "plan_id": plan["id"]}))
+            for name, thread in (("no receipt", []), ("conflicting receipt", [{**receipt, "body": body}]),
+                                 ("matching receipt", [{**receipt, "body": legacy_body}])):
+                self.results = copy.deepcopy(thread)
+                release.write_text(json.dumps(legacy))
+                for flags in ((), ("--post",)):
+                    with self.subTest(name, flags=flags), self.assertRaisesRegex(ValueError, "Centaur"):
+                        self.cli("observe", release, sample, *flags)
+                with self.subTest(name, action="record"), self.assertRaisesRegex(ValueError, "Centaur"):
+                    github.record_release(legacy)
+                with self.subTest(name, action="unchanged"):
+                    self.assertEqual(self.results, thread)
+            # Clearing the local ID cannot get past a published Centaur receipt.
+            self.results = [{**receipt, "body": legacy_body}]
+            release.write_text(json.dumps(state))
+            with self.assertRaisesRegex(ValueError, "conflicting"):
+                self.cli("observe", release, sample, "--post")
+            with self.assertRaisesRegex(ValueError, "Centaur"):
+                github.restore(plan["project"]["issue"], 123)
+            self.assertEqual(len(self.results), 1)
 
     def test_historical_receipt_and_revocation(self):
         self.enterContext(patch.object(github, "gh", self.api))

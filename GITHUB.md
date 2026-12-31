@@ -43,10 +43,10 @@ python3 -m slate restore 'OWNER/REPO#42' --comment 123 --out D/restored.json
 python3 -m slate observe D/restored.json D/sample.json
 ```
 
-Release recording requires publication before merge, then deployment. For reporting, a closed issue can still be checked against its unchanged evidence. A plan without measurements can have a release record but no timer or metric report. Use [sample.json](examples/sample.json) with the recorded plan ID, matching metric, observation time at or after the window and a source. Null is inconclusive. Future observations are rejected.
+Release recording requires publication before merge, then deployment. For reporting, a closed issue can still be checked against its unchanged evidence. A plan without measurements can have a release record but no metric report. Use [sample.json](examples/sample.json) with the recorded plan ID, matching metric, observation time at or after the window and a source. Null is inconclusive. Future observations are rejected.
 
 Even a result preview rechecks GitHub. Add `--post` only to publish the outcome. Repeated identical writes reuse the operator's existing record. Inspect any conflict. A target result alone cannot establish causality.
 
 ## Earlier records
 
-New plans carry `format_version` 1 in their deterministic ID. Historical unversioned plans retain their exact body and ID. Use `check` with the independently known `--owner LOGIN` for historical approval verification. A later owner revocation invalidates that approval. Historical release receipts keep their original approval link. You can investigate the original report for a fresh assignment without adopting an older authorization. Honor any actual stop. Keep separate revision paths when switching clients.
+New plans carry `format_version` 1 in their deterministic ID. Historical unversioned plans retain their exact body and ID. Use `check` with the independently known `--owner LOGIN` for historical approval verification. A later owner revocation invalidates that approval. Historical release receipts keep their original approval link. Slate no longer supports Centaur. It refuses to restore, observe or publish a release with a Centaur run ID, so review those from a v0.7.0 source checkout. You can investigate the original report for a fresh assignment without adopting an older authorization. Honor any actual stop. Keep separate revision paths when switching clients.
