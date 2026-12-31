@@ -8,10 +8,10 @@ Slate helps you turn a feature idea or bug report into a plan you can test. Desc
 
 For the original Slate integrations, choose your host.
 
-| Where you work | What you can do | Install 0.6.0 |
+| Where you work | What you can do | Install |
 | --- | --- | --- |
 | Codex | Plan, build, test and revise a feature in your checkout | [Codex CLI](#install-in-codex) |
-| ChatGPT web | Plan a feature, draft a report or review an issue with a teammate | [Download Slate Web](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip) · [Setup guide](web/README.md) |
+| ChatGPT web | Plan a feature, draft a report or review an issue with a teammate | [Download Slate Web 0.6.0](https://github.com/kingsframe/slate/releases/download/web-v0.6.0/slate-web-0.6.0.zip) · [Setup guide](web/README.md) |
 | Claude Code | Investigate GitHub issues, plan fixes and verify changes | [Claude Code setup](PLUGINS.md#claude-code) |
 
 ### Install in Codex
@@ -19,7 +19,7 @@ For the original Slate integrations, choose your host.
 For a first install, add the Kingsframe marketplace and install Slate from the release tag.
 
 ```sh
-codex plugin marketplace add kingsframe/slate --ref v0.6.0
+codex plugin marketplace add kingsframe/slate --ref v0.7.0
 codex plugin add slate@kingsframe
 ```
 
@@ -64,6 +64,14 @@ Start with what someone should be able to do. For example, try the [pottery clas
 > `$slate:slate` Build and test a local pickup display. Tell me when I can try the first version.
 
 Slate checks what the project already offers and asks about choices that change the result. Answer in your own words. “Use the pickup code” settles the choice in all three cases. With a wait, Slate stops after summarizing. With a planning request, you get the walkthrough, reuse decision, first experiment and checks together in chat. With a build, Slate acts on the answer and continues through verification.
+
+### Verify the result in v0.7.0
+
+> `$slate:slate` The send button says “delivered.” Check whether the intended reviewer can find the note and read my exact words. Investigate only.
+
+Slate checks the original request against the result a person can see. It tries fresh wording, follows the action to the recipient and checks that an excluded person cannot see the note. If the same failure keeps coming back, Slate checks whether a workaround restored a rule the redesign was meant to remove.
+
+Ask for a build to have Slate repair in-scope failures and retest. A revision keeps existing check IDs and reports which expectation failed or still needs evidence. When human judgment is needed, expect one self-contained trial with setup, roles and a visible result.
 
 ### Demo or full build
 
