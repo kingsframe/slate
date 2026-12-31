@@ -14,10 +14,10 @@ From the Slate source checkout run `python3 -B -m slate demo`. Expect plan `c65e
 
 ## Codex CLI
 
-Install Slate v0.6.0 from the release tag. If the Kingsframe marketplace is already registered, follow [Switch versions](#switch-versions) first.
+Install Slate v0.7.0 from the release tag. If the Kingsframe marketplace is already registered, follow [Switch versions](#switch-versions) first.
 
 ```sh
-codex plugin marketplace add kingsframe/slate --ref v0.6.0
+codex plugin marketplace add kingsframe/slate --ref v0.7.0
 codex plugin add slate@kingsframe
 codex plugin list --marketplace kingsframe
 ```
@@ -34,16 +34,16 @@ If Codex cannot edit Git metadata, you can add the line `/.slate/feature.md` to 
 
 ### Switch versions
 
-Upgrade from v0.5.1 or earlier by replacing the Kingsframe marketplace registration and installing from the new tag. Codex replaces the cached plugin. Private notes stay in their project checkouts. Keep each plan revision in a separate path. Clients before v0.4.0 cannot validate [new-format plans](GITHUB.md#earlier-records).
+Upgrade from v0.6.0 or earlier by replacing the Kingsframe marketplace registration and installing from the new tag. Codex replaces the cached plugin. Private notes stay in their project checkouts. Keep each plan revision in a separate path. Clients before v0.4.0 cannot validate [new-format plans](GITHUB.md#earlier-records).
 
 ```sh
 codex plugin marketplace remove kingsframe
-codex plugin marketplace add kingsframe/slate --ref v0.6.0
+codex plugin marketplace add kingsframe/slate --ref v0.7.0
 codex plugin add slate@kingsframe
 codex plugin list --marketplace kingsframe
 ```
 
-Check that Slate is enabled at version `0.6.0` and open a new session in the same checkout. To roll back, repeat the switch with `--ref v0.5.1` and confirm [v0.5.1](https://github.com/kingsframe/slate/releases/tag/v0.5.1) is enabled. Earlier refs include [v0.5.0](https://github.com/kingsframe/slate/releases/tag/v0.5.0), [v0.4.0](https://github.com/kingsframe/slate/releases/tag/v0.4.0), [v0.3.1](https://github.com/kingsframe/slate/releases/tag/v0.3.1) and [codex-pilot](https://github.com/kingsframe/slate/commit/bf3bece2b56fe133b3c4186749fb0f7fc9120260).
+Check that Slate is enabled at version `0.7.0` and open a new session in the same checkout. To roll back, repeat the switch with `--ref v0.6.0` and confirm [v0.6.0](https://github.com/kingsframe/slate/releases/tag/v0.6.0) is enabled. Earlier refs include [v0.5.1](https://github.com/kingsframe/slate/releases/tag/v0.5.1), [v0.5.0](https://github.com/kingsframe/slate/releases/tag/v0.5.0), [v0.4.0](https://github.com/kingsframe/slate/releases/tag/v0.4.0), [v0.3.1](https://github.com/kingsframe/slate/releases/tag/v0.3.1) and [codex-pilot](https://github.com/kingsframe/slate/commit/bf3bece2b56fe133b3c4186749fb0f7fc9120260).
 
 ## Claude Code
 

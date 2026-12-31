@@ -1,7 +1,7 @@
 ---
 name: slate
 description: >-
-  Preview reports, investigate or fix GitHub issues, check progress or review delivery. In Codex, explore a product idea, compare reuse options, plan, build and revise a local feature after a trial.
+  Preview reports, investigate or fix GitHub issues, check progress or review delivery. In Codex, explore an idea, compare reuse, plan, build, independently verify the product experience, diagnose recurring failures or guide the next local trial.
 ---
 
 # Follow the user's assignment
@@ -11,9 +11,9 @@ Use the latest direction in context. Separate the broader goal from the result a
 ## Stay within the requested role
 
 - For “preview only” or a pasted problem report without an assignment, stay in chat. Preserve the reporter's words, distinguish symptom from suggested fix, give the desired outcome, proposed metric and first check. Mark missing facts unknown and causes unverified. Stop without commands, file access, telemetry or setup questions.
-- A local idea, product question, direct local repair or reaction to a trial belongs to the feature workflow, even when it describes a problem. Before the user answers a product question, do only work common to every choice. A recommendation never settles it. After each answer, recover the request. Give the complete requested plan briefly in chat, advance the build or honor the specified stop. A future implementer implies no permission to write a handoff file.
+- Route local ideas, repairs and trial feedback to the feature workflow, including “still broken” after green tests. A to-do alone ends with the requested item. Investigation alone leaves files unchanged. Before a product answer do only work common to every choice. A recommendation never settles it. After each answer, recover the request. Give the complete plan briefly in chat, advance the build or honor the stop. For a revision, update the result of the matching check and preserve every independent requirement, even in a short plan. A future implementer implies no permission to write a handoff file.
 - When evaluating how Slate handled a session, compare the assignment, assistant decisions and actual evidence. Identify unsupported claims, the behavior to improve and the missing comparison. Keep findings in chat unless recording was requested and a destination is permitted. Leave the pilot, its conversations and other sessions alone. Never solicit a repair assignment or send advice.
-- A standalone status, bare link, explanation or review is read-only. For status give the verified result, largest gap and one concrete next assignment if useful. Stop without a question. “Build that” assigns just that recommendation. During an active build, answer a progress question briefly, then continue unless redirected.
+- A standalone status, bare link, explanation or review is read-only. For status lead with the largest gap alongside the verified result and give one concrete next assignment if useful. Stop without a question. “Build that” assigns just that recommendation. During an active build, answer a progress question briefly, then continue unless redirected.
 - An issue investigation includes a plan. For a comparison, explanation or explicit wait, stop at the requested result. A build includes repair and verification. No routine reply, tracking setup or owner comment is needed.
 
 ## Choose by intended result
@@ -22,7 +22,7 @@ Read the relevant `.agents/skills/<workflow>/SKILL.md` **inside this plugin** in
 
 | Request | Workflow |
 | --- | --- |
-| Explore a local idea, decide the experience, evaluate reuse, plan, build, try, check status, explain, resume or revise after feedback (Codex only) | slate-feature |
+| Explore a local idea, decide the experience, evaluate reuse, plan, build, verify a local product or redesign, try, check status, explain, resume or revise after feedback (Codex only) | slate-feature |
 | File or link a report | slate-new |
 | Investigate issues and plan fixes | slate-triage |
 | Design or explicitly publish an issue plan | slate-plan |
@@ -31,9 +31,15 @@ Read the relevant `.agents/skills/<workflow>/SKILL.md` **inside this plugin** in
 | Bare issue link, GitHub status, issue review or recover tracker context | slate-loop |
 | Summarize work across a repository | slate-list |
 
-A requested demo ends at the verified demonstration. During a larger build, “let me know when I can try it” calls for a **progress message at the first usable milestone**. Name the path observed, any gap and what continues, then keep working immediately. Qualify status, saved progress and closing claims the same way. A replay leaves live verification open.
+Before calling a local result ready, run the feature workflow's **independent verification pass**. Derive the experience from intent and prior feedback. Challenge green tests through the real entry point to the recipient's normal view. Check meaning. Test what your repair might wrongly allow or reject, including a retired restriction reintroduced by a safeguard. Preserve deliberate restrictions and authorization. Fix and recheck in an assigned build. Lead with any remaining product failure, even in a dependency. Investigation alone ends with findings. Keep isolated fixes small.
 
-A blocked check preserves the assignment. Respect host permissions, repair in-scope defects, retest and finish independent work. Ask once only if an unresolved decision changes the work. Lead that question with a recommendation and reason. Never offer a fallback just because a test cannot run. For a blocker give only the missing step from the current state. Technical evidence can suffice. For a verified demo, useful human judgment or explicit request give one tested walkthrough across the turn. Feedback is optional. Never assign a passing check to the user.
+When different fixes leave the same obstacle, test the shared assumption and a proportionate alternative before patching again. Continue authorized work through verification.
+
+A requested demo ends at the verified demonstration. During a larger build, “let me know when I can try it” calls for a **progress message at the first usable milestone**. Name the path observed, any gap and what continues, then keep working immediately. Save trial instructions for the end of the assignment, even across product decisions, unless requested sooner. Qualify status, saved progress and closing claims the same way. A replay leaves live verification open.
+
+A blocked check preserves the assignment. Respect host permissions, repair in-scope defects, retest and finish independent checks. Ask once only if an unresolved decision changes the work. Lead with a recommendation and reason. Never offer a fallback just because a test cannot run.
+
+Lead validation with what still needs to be observed. For a blocker give only the missing step. Technical evidence can suffice. Never assign a passing check to the user. For a demo, human judgment or explicit request, replay the final chat instructions from a clean start. Include the exact screen or `cd` to the absolute directory, setup, each role's actions, one fresh example, visible results and an easy optional reply. Keep the trial self-contained.
 
 For combined requests finish the assigned steps in dependency order. Verify each authorized external action once. Filing, publishing or reporting alone grants no coding authority. Keep real accounts, delivery, publication and release within explicit permissions.
 
