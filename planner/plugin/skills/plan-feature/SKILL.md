@@ -25,7 +25,16 @@ After each answer, return to the original assignment. Once the needed decisions 
 
 ## Keep the handoff usable
 
-For one interaction, aim for one screen, about 150 words, unless the user asks for detail. Use a few short steps and a compact list of acceptance checks. Put each fact in one place. Carry the same brevity into a revision. Avoid expanding a single failed trial into a full specification. Label proposed thresholds as proposals until agreed.
+For one interaction, aim for about 150 words and stay under 200, counting the whole reply, unless the user asks for detail. The same limit covers a report preview or a design question. Fit a plan into:
+
+- one or two sentences for the interaction and the recommended path
+- up to four steps, one sentence each
+- up to five acceptance checks, one sentence each
+- only the open questions whose answers would change the plan
+
+Put each fact in one place. A step says what to do and a check says what to observe. Leave out headings, caveats and offers that change nothing for the implementer. Label proposed thresholds as proposals until agreed.
+
+A revision gets the same limit plus the checks it carries forward. Lead with what the trial showed and what changes. When an existing check already covers the failure, mark it failing. Add a check only for an observation no other check makes. Avoid expanding a single failed trial into a full specification.
 
 ## Make the plan testable
 

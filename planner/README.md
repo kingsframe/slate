@@ -1,8 +1,8 @@
 # Slate Feature Planner 0.6.0
 
-[Install a personal copy](#install-a-personal-copy) · [Try the examples](plugin/README.md#try-a-plan-and-a-revision) · [Privacy](plugin/PRIVACY.md) · [Support](plugin/SUPPORT.md) · [GitHub release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0)
+[Install from the Claude directory](#install-from-the-claude-directory) · [Install a personal copy](#install-a-personal-copy) · [Try the examples](plugin/README.md#try-a-plan-and-a-revision) · [Privacy](plugin/PRIVACY.md) · [Support](plugin/SUPPORT.md) · [GitHub release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0)
 
-One [planning skill](plugin/skills/plan-feature/SKILL.md) ships in two ZIPs. Both work without a GitHub connection. Live actions depend on the host, permissions and separately connected tools. This GitHub release makes no claim of directory approval.
+One [planning skill](plugin/skills/plan-feature/SKILL.md) ships in two ZIPs. Both work without a GitHub connection. Live actions depend on the host, permissions and separately connected tools. The Claude edition is also listed in the Anthropic Directory.
 
 | Target | GitHub release asset | Package manifest |
 | --- | --- | --- |
@@ -10,6 +10,18 @@ One [planning skill](plugin/skills/plan-feature/SKILL.md) ships in two ZIPs. Bot
 | Claude and Claude Code | [slate-planner-claude-0.6.0.zip](https://github.com/kingsframe/slate/releases/download/planner-v0.6.0/slate-planner-claude-0.6.0.zip) | `.claude-plugin/plugin.json` |
 
 The [MIT license](plugin/LICENSE) applies to the contents of this `planner/` directory and the two planner packages built here. Other parts of the repository, including native Slate and Slate Web, retain their existing licensing.
+
+## Install from the Claude directory
+
+In Claude Code, install the listed version:
+
+```sh
+claude plugin install slate-feature-planner@anthropic-plugin-directory
+```
+
+If the plugin isn't found, run `claude plugin marketplace update anthropic-plugin-directory` and try again. Then start a new session and type `/slate-planner:plan-feature`. The directory's install name and the command are different.
+
+To uninstall, run `claude plugin uninstall slate-feature-planner@anthropic-plugin-directory`.
 
 ## Install a personal copy
 

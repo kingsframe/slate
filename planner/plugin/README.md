@@ -6,7 +6,7 @@ Describe the change someone needs. Slate helps you decide what they should see, 
 
 ## Try a plan and a revision
 
-Select Slate Feature Planner in a new chat. Use these fictional examples with no connections.
+Start a new chat and select Slate Feature Planner. In Claude Code, type `/slate-planner:plan-feature` followed by your request. In Codex, select `$slate-planner:plan-feature`. Use these fictional examples with no connections.
 
 **1. Plan the change**
 
@@ -18,7 +18,7 @@ Look for a comparison of the two feeds, a first experiment that tests a risky as
 
 > The screen is correct when it starts. Order 17 was canceled but stayed on an already-open screen. Revise the design only. Keep the privacy checks.
 
-A useful revision explains why the startup check missed the cancellation. It keeps unaffected checks and gives a new one for a change while the screen is open.
+A useful revision explains why the startup check missed the cancellation. It keeps unaffected checks and makes sure one covers a change while the screen is open.
 
 **3. Preview a separate report**
 
