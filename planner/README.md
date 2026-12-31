@@ -13,13 +13,15 @@ The [MIT license](plugin/LICENSE) applies to the contents of this `planner/` dir
 
 ## Install from the Claude directory
 
-The directory may still serve an earlier version while an update is under review. Check the version with `claude plugin list`. For exactly 0.7.0 use the release ZIP or [local catalog](#local-installation). In Claude Code, install the listed version with this command.
+Open [Slate Feature Planner in Claude](https://claude.ai/plugins/id/96eddd7c-a564-4f16-869d-0cda55b927c1%40anthropic-plugin-directory) or install the listed version in Claude Code.
 
 ```sh
 claude plugin install slate-feature-planner@anthropic-plugin-directory
 ```
 
 If the plugin isn't found, run `claude plugin marketplace update anthropic-plugin-directory` and try again. Then start a new session and type `/slate-planner:plan-feature`. The directory's install name and the command are different.
+
+Already installed? Run `claude plugin update slate-feature-planner@anthropic-plugin-directory`, then `claude plugin list` and open a new session. The listed version can include a commit suffix. The directory keeps serving the previous version during review. The [release ZIP](#install-a-personal-copy) and [local catalog](#local-installation) are separate installs. Enable just one copy at a time.
 
 To uninstall, run `claude plugin uninstall slate-feature-planner@anthropic-plugin-directory`.
 
@@ -98,9 +100,9 @@ Start in an empty conversation with tools disconnected. Use the [three example p
 
 ## Directory inputs
 
-Build both directory packages from `planner-v0.7.0`. Keep installation commands and personal downloads in this guide. The [original 0.6.0 release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0) retains its archives and checksums.
+Build both personal ZIPs from `planner-v0.7.0`. Keep installation commands and personal downloads in this guide. The [original 0.6.0 release](https://github.com/kingsframe/slate/releases/tag/planner-v0.6.0) retains its archives and checksums.
 
 - **OpenAI** uses the [skills-only ZIP flow](https://developers.openai.com/plugins/deploy/submission). Use the OpenAI ZIP with its complete manifest. The plugin has no bundled app, MCP server or desktop requirement.
-- **Claude** uses the [plugin bundle flow](https://claude.com/docs/plugins/submit). Use repository `kingsframe/slate`, plugin path `planner/plugin` and tag `planner-v0.7.0`. The repository root contains the separate native plugin.
+- **Claude** uses the [existing directory listing](https://claude.ai/directory/manage). For 0.7.0, use repository `kingsframe/slate`, plugin path `planner/plugin` and tag [`planner-v0.7.0-r3`](https://github.com/kingsframe/slate/tree/planner-v0.7.0-r3/planner/plugin). This distribution keeps the same skill, license and icon. The publisher listing carries the links, and the privacy and support text ships with the plugin. Follow the [release procedure](../RELEASING.md#publish-to-the-claude-directory) to update and verify it.
 
 Local checks cover packaging, discovery and example behavior. Publisher eligibility, portal security scans, policy attestations and directory review are separate from a GitHub release.

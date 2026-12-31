@@ -1,5 +1,7 @@
 # Verify Slate
 
+For a release, follow the [release procedure](RELEASING.md). A Planner release includes a separate Claude Directory publication and a fresh public install.
+
 ## Local checks
 
 Run from the source checkout with Python 3.11+. The HTTP fixture needs loopback.
