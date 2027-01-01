@@ -4,7 +4,7 @@ For a release, follow the [release procedure](RELEASING.md). A Planner release i
 
 ## Local checks
 
-Run from the source checkout with Python 3.11+. The HTTP fixture needs loopback.
+Run from the source checkout with Python 3.11+.
 
 ```sh
 git status --short --branch
@@ -16,7 +16,7 @@ git diff --check
 git status --short --branch
 ```
 
-Use `--target codex` or `--target claude` with the discovery scripts for one CLI. Check eight Codex skills, seven shared Claude skills, both isolated marketplace installs and the offline demo. Discovery exercises no model behavior. For the optional host tests see [Centaur](CENTAUR.md). The demo should show a plan and a simulated missed target without an approval step.
+Use `--target codex` or `--target claude` with the discovery scripts for one CLI. Check eight Codex skills, seven shared Claude skills, both isolated marketplace installs and the offline demo. Discovery exercises no model behavior. The demo should show a plan and a simulated missed target without an approval step.
 
 ## Independent product verification (C20–C23)
 

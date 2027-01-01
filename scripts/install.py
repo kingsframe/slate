@@ -26,7 +26,7 @@ def files(source, target):
     yield Path(RUNTIME, "__main__.py"), 'import runpy\nrunpy.run_module("slate", run_name="__main__")\n'
     for pattern in ("slate/*.py", "examples/*.json"):
         for path in sorted(source.glob(pattern)):
-            if path.name in ("centaur.py", "ollama.py"):
+            if path.name == "ollama.py":
                 continue
             yield RUNTIME / path.relative_to(source), path.read_text(encoding="utf-8")
 

@@ -16,7 +16,7 @@ python3 -m slate release D/plan.json --plan-issue 43 --pr 45 --at TIME --evidenc
 ```
 
 3. If measurement inputs are missing, identify just the missing fields for reporting and continue independent work. Otherwise report the due date. If early, stop there. The native workflow resumes on invocation. For a new measurement, write D/sample.json with exactly `plan_id`, `metric` matching the plan, `value` (number or null for missing data), `observed_at` (timestamp with timezone) and `source`. Use comparable units, populations and time windows. Never infer data from the PR or substitute zero for missing data.
-4. Check the release file first. If it has a nonempty run ID, stop before contacting the deferred provider. Otherwise preview with `python3 -m slate observe D/release.json D/sample.json`. Only add `--post` for an authorized final result. Never retry with a different value to force a verdict.
+4. Check the release file first. If its run ID isn't null, stop and report that the release came from the retired Centaur integration. Never clear the ID to continue. Otherwise preview with `python3 -m slate observe D/release.json D/sample.json`. Only add `--post` for an authorized final result. Never retry with a different value to force a verdict.
 
 Present baseline, target, observed value, source and limitations. Separate change from causality. Leave the decision to stop, iterate or investigate with the user. Verify requested posts once, then continue any remaining requested work.
 

@@ -1,9 +1,13 @@
 """Optional single inference call to a local Ollama server, without agent tools."""
 import json
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-from .centaur import NoRedirect
 from .core import FIELDS, prompt
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
 
 
 def draft(project, model):
